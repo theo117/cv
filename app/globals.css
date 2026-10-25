@@ -1430,3 +1430,78 @@ footer .text-link {
 
 /* Keep the identity readable against the reference's bright ice environment. */
 .hero-sequence .hero-title-wrap { opacity: 1; }
+
+/* A scroll-driven, double-sided ring; project details remain directly below. */
+.project-orbit {
+  position: relative;
+  height: clamp(460px, 65vh, 700px);
+  margin: 0 calc(-1 * var(--gutter)) 100px;
+  overflow: clip;
+  perspective: 1600px;
+}
+.project-orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(500px, 48vw, 800px);
+  height: clamp(280px, 27vw, 450px);
+  transform-style: preserve-3d;
+}
+.project-orbit-cell {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.project-orbit-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.project-orbit-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.project-orbit-face img { object-fit: cover; }
+.project-orbit-back { transform: rotateY(180deg); }
+.project-orbit-caption {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding-top: 16px;
+  font-size: 17px;
+  color: var(--ink);
+  backface-visibility: hidden;
+}
+.project-orbit-caption > span { font: 11px var(--mono); color: var(--accent); }
+.project-orbit-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }
+.project-orbit-cell:hover .project-orbit-face { border-color: var(--accent); }
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .project-orbit { height: auto; perspective: none; margin-bottom: 64px; }
+  .project-orbit-ring {
+    display: flex;
+    gap: 24px;
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 8px var(--gutter) 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    transform-style: flat;
+  }
+  .project-orbit-cell {
+    position: relative;
+    flex: 0 0 min(78vw, 580px);
+    scroll-snap-align: center;
+    transform-style: flat;
+  }
+  .project-orbit-card { height: auto; aspect-ratio: 16 / 10; transform-style: flat; }
+  .project-orbit-back { display: none; }
+  .project-orbit-caption { font-size: 15px; }
+}
+@media print { .project-orbit { display: none; } }
