@@ -1,4 +1,5 @@
 import ProjectVideo from "./project-video";
+import ProjectOrbit from "./project-orbit";
 import IceScene from "./ice-scene";
 import PortfolioMotion from "./portfolio-motion";
 import {
@@ -37,6 +38,7 @@ const projects = [
       "Useful automation keeps each business action simple while making the next step obvious.",
     stack: ["Next.js", "Spring Boot", "REST", "JWT", "Vercel"],
     video: "/videos/tradeflow-sa-demo-15s.mp4",
+    image: "/images/posters/tradeflow-800.webp",
     href: "https://github.com/theo117/TradeFlow_SA",
     liveHref: "https://tradeflow.teodordev.co.za",
   },
@@ -53,6 +55,7 @@ const projects = [
     lesson: "Small data-model decisions shape the speed of everyday work.",
     stack: ["Java", "Spring", "JPA", "MySQL"],
     video: "/videos/churchflow-demo-15s.mp4",
+    image: "/images/posters/img1-800.webp",
     href: "https://github.com/theo117/church-management-system",
     liveHref: "https://church.teodordev.co.za",
   },
@@ -69,6 +72,7 @@ const projects = [
       "Delivery and reliability are part of the product, not an afterthought.",
     stack: ["Java", "Swing", "JDBC", "MySQL", "MSI"],
     video: "/videos/JavaPOS-15-second-demo.mp4",
+    image: "/images/posters/img3-800.webp",
     href: "https://github.com/theo117/POS-App-v1",
     installerHref:
       "https://github.com/theo117/POS-App-v1/releases/download/pos-app-v1/JavaPOS-1.0.0.msi",
@@ -87,6 +91,7 @@ const projects = [
       "AI-assisted workflows need clear boundaries, structured outputs, and human review built into the experience.",
     stack: ["Next.js", "React", "TypeScript", "OpenAI", "Clerk", "Vercel"],
     video: "/videos/clinical-reasoning-demo-15s.mp4",
+    image: "/images/posters/clinical-reasoning-still-800.webp",
     href: "https://github.com/theo117/clinical-reasoning-assistant",
     liveHref: "https://assistant.teodordev.co.za",
   },
@@ -215,6 +220,7 @@ export default function Portfolio() {
               The same care for making software useful.
             </p>
           </div>
+          <ProjectOrbit projects={projects.map(({ number, name, image }) => ({ number, name, image }))} />
           <div className="projects">
             {projects.map((project, index) => (
               <article
