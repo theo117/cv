@@ -97,6 +97,76 @@ const projects = [
   },
 ] as const;
 
+function ProjectDetails({ project, index, viewer = false }: { project: (typeof projects)[number]; index: number; viewer?: boolean }) {
+  return (
+    <article
+      className={`project ${index % 2 === 0 ? "featured-project" : "compact-project"}`}
+      data-reveal={viewer ? undefined : ""}
+      id={`${viewer ? "viewer" : "project"}-${project.number}`}
+      key={project.name}
+    >
+      <div className="project-visual">
+        <div className="project-label">
+          <span className="project-identity">
+            <span className="project-number">{project.number}</span> / {project.label}
+          </span>
+          <span>{"installerHref" in project ? "Desktop" : "Web application"}</span>
+        </div>
+        <ProjectVideo src={project.video} name={project.name} />
+      </div>
+      <div className="project-copy">
+        <h3>{project.name}</h3>
+        <p className="project-summary">{project.summary}</p>
+        <dl className="project-facts">
+          <div>
+            <dt>The problem</dt>
+            <dd>{project.problem}</dd>
+          </div>
+          <div>
+            <dt>The implementation</dt>
+            <dd>{project.impact}</dd>
+          </div>
+          <div className="engineering-note">
+            <dt>Engineering note</dt>
+            <dd>{project.lesson}</dd>
+          </div>
+        </dl>
+        <p className="stack-label">Stack</p>
+        <ul
+          className="tags"
+          aria-label={`${project.name} technologies`}
+        >
+          {project.stack.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <div className="project-links">
+          <a href={project.href} target="_blank" rel="noreferrer">
+            GitHub <ArrowUpRight size={16} />
+          </a>
+          {"liveHref" in project && (
+            <a
+              href={project.liveHref}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Live demo <ArrowUpRight size={16} />
+            </a>
+          )}
+          {"installerHref" in project && (
+            <a href={project.installerHref}>
+              Download Windows installer <Download size={16} />
+            </a>
+          )}
+          <a href={links.email}>
+            Request a walkthrough <ArrowUpRight size={16} />
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 const journey = [
   {
     period: "2026 – Now",
@@ -220,74 +290,16 @@ export default function Portfolio() {
               The same care for making software useful.
             </p>
           </div>
-          <ProjectOrbit projects={projects.map(({ number, name, image }) => ({ number, name, image }))} />
+          <ProjectOrbit projects={projects.map(({ number, name, image }) => ({ number, name, image }))}>
+            {projects.map((project, index) => (
+              <div key={project.number} data-project-panel={project.number} hidden>
+                <ProjectDetails project={project} index={index} viewer />
+              </div>
+            ))}
+          </ProjectOrbit>
           <div className="projects">
             {projects.map((project, index) => (
-              <article
-                className={`project ${index % 2 === 0 ? "featured-project" : "compact-project"}`}
-                data-reveal
-                id={`project-${project.number}`}
-                key={project.name}
-              >
-                <div className="project-visual">
-                  <div className="project-label">
-                    <span className="project-identity">
-                      <span className="project-number">{project.number}</span> / {project.label}
-                    </span>
-                    <span>{"installerHref" in project ? "Desktop" : "Web application"}</span>
-                  </div>
-                  <ProjectVideo src={project.video} name={project.name} />
-                </div>
-                <div className="project-copy">
-                  <h3>{project.name}</h3>
-                  <p className="project-summary">{project.summary}</p>
-                  <dl className="project-facts">
-                    <div>
-                      <dt>The problem</dt>
-                      <dd>{project.problem}</dd>
-                    </div>
-                    <div>
-                      <dt>The implementation</dt>
-                      <dd>{project.impact}</dd>
-                    </div>
-                    <div className="engineering-note">
-                      <dt>Engineering note</dt>
-                      <dd>{project.lesson}</dd>
-                    </div>
-                  </dl>
-                  <p className="stack-label">Stack</p>
-                  <ul
-                    className="tags"
-                    aria-label={`${project.name} technologies`}
-                  >
-                    {project.stack.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                  <div className="project-links">
-                    <a href={project.href} target="_blank" rel="noreferrer">
-                      GitHub <ArrowUpRight size={16} />
-                    </a>
-                    {"liveHref" in project && (
-                      <a
-                        href={project.liveHref}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Live demo <ArrowUpRight size={16} />
-                      </a>
-                    )}
-                    {"installerHref" in project && (
-                      <a href={project.installerHref}>
-                        Download Windows installer <Download size={16} />
-                      </a>
-                    )}
-                    <a href={links.email}>
-                      Request a walkthrough <ArrowUpRight size={16} />
-                    </a>
-                  </div>
-                </div>
-              </article>
+              <ProjectDetails key={project.number} project={project} index={index} />
             ))}
           </div>
         </section>

@@ -1505,3 +1505,43 @@ footer .text-link {
   .project-orbit-caption { font-size: 15px; }
 }
 @media print { .project-orbit { display: none; } }
+
+/* Project reveals retain the article typography and media treatment. */
+.project-viewer {
+  position: fixed;
+  inset: 0;
+  width: min(1280px, calc(100% - 48px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+.project-viewer::backdrop { background: rgb(0 0 0 / .72); animation: project-shade-in .65s ease-out both; }
+.project-viewer.is-closing::backdrop { animation: project-shade-out .5s ease-in both; }
+@keyframes project-shade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes project-shade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .project-viewer::backdrop, .project-viewer.is-closing::backdrop { animation-duration: .15s; } }
+.project-viewer-shell { display: flex; flex-direction: column; max-height: calc(100dvh - 50px); }
+.project-viewer-toolbar { display: flex; gap: 24px; justify-content: space-between; padding: 20px 28px; border-bottom: 1px solid var(--line); }
+.project-viewer-toolbar nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.project-viewer-toolbar button { font: 12px var(--sans); color: var(--muted); background: transparent; border: 0; padding: 8px 0; cursor: pointer; text-align: left; }
+.project-viewer-toolbar button[aria-pressed="true"], .project-viewer-toolbar button:hover { color: var(--accent); }
+.project-viewer-toolbar button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 6px; }
+.project-viewer-toolbar button span { font-family: var(--mono); margin-right: 4px; }
+.project-viewer-toolbar > button { flex-shrink: 0; align-self: flex-start; }
+.project-viewer-content { overflow-y: auto; overscroll-behavior: contain; padding: clamp(24px, 4vw, 56px); scrollbar-gutter: stable; }
+.project-viewer-content .project { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); margin: 0; border: 0; padding: 0; }
+.project-viewer-content .project-visual { align-self: start; }
+.project-viewer-content .project-visual:hover { transform: none; }
+.project-viewer-content [hidden] { display: none; }
+@media (max-width: 900px) {
+  .project-viewer { width: calc(100% - 24px); max-height: calc(100dvh - 24px); }
+  .project-viewer-shell { max-height: calc(100dvh - 26px); }
+  .project-viewer-toolbar { padding: 12px 20px; gap: 16px; }
+  .project-viewer-content .project { display: grid; grid-template-columns: 1fr; gap: 28px; }
+}
+@media print { .project-viewer { display: none; } }
