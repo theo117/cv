@@ -1,3 +1,4 @@
+import profile from "@/data/professional-profile.json";
 import ProjectVideo from "./project-video";
 import ProjectOrbit from "./project-orbit";
 import IceScene from "./ice-scene";
@@ -14,88 +15,7 @@ import {
   Phone,
 } from "lucide-react";
 
-const links = {
-  github: "https://github.com/theo117",
-  linkedin: "https://www.linkedin.com/in/theodore-nelson-90b05144/",
-  email: "mailto:theodorelnelson@outlook.com",
-  phone: "tel:+27606360886",
-  cv: "https://cv.teodordev.co.za",
-  cvDownload: "/Theodore_Nelson_CV_Junior_Developer.pdf",
-};
-
-const projects = [
-  {
-    number: "01",
-    name: "TradeFlow SA",
-    label: "Live business platform",
-    summary:
-      "A live operations platform that helps South African service businesses manage customers, products, quotes, invoices, payments, and communication in one place.",
-    problem:
-      "Customer records, invoices, payments, and follow-ups were fragmented across spreadsheets, documents, and WhatsApp.",
-    impact:
-      "A structured quote-to-payment workflow with PDF invoices and practical business automation.",
-    lesson:
-      "Useful automation keeps each business action simple while making the next step obvious.",
-    stack: ["Next.js", "Spring Boot", "REST", "JWT", "Vercel"],
-    video: "/videos/tradeflow-sa-demo-15s.mp4",
-    image: "/images/posters/tradeflow-800.webp",
-    href: "https://github.com/theo117/TradeFlow_SA",
-    liveHref: "https://tradeflow.teodordev.co.za",
-  },
-  {
-    number: "02",
-    name: "ChurchFlow",
-    label: "Workflow product",
-    summary:
-      "A centralized administration system for members, ministries, attendance, donations, events, and operational reporting.",
-    problem:
-      "Recurring church administration was fragmented across spreadsheet-style records.",
-    impact:
-      "A single relational system designed around real weekly admin workflows.",
-    lesson: "Small data-model decisions shape the speed of everyday work.",
-    stack: ["Java", "Spring", "JPA", "MySQL"],
-    video: "/videos/churchflow-demo-15s.mp4",
-    image: "/images/posters/img1-800.webp",
-    href: "https://github.com/theo117/church-management-system",
-    liveHref: "https://church.teodordev.co.za",
-  },
-  {
-    number: "03",
-    name: "Desktop Point of Sale",
-    label: "Packaged desktop app",
-    summary:
-      "An offline-capable sales system covering products, cart operations, transactions, local persistence, and Windows delivery.",
-    problem:
-      "Sales workflows need to continue when connectivity is unreliable.",
-    impact: "A reviewable desktop product packaged as a Windows installer.",
-    lesson:
-      "Delivery and reliability are part of the product, not an afterthought.",
-    stack: ["Java", "Swing", "JDBC", "MySQL", "MSI"],
-    video: "/videos/JavaPOS-15-second-demo.mp4",
-    image: "/images/posters/img3-800.webp",
-    href: "https://github.com/theo117/POS-App-v1",
-    installerHref:
-      "https://github.com/theo117/POS-App-v1/releases/download/pos-app-v1/JavaPOS-1.0.0.msi",
-  },
-  {
-    number: "04",
-    name: "Clinical Reasoning Assistant",
-    label: "AI-assisted clinical workflow",
-    summary:
-      "A clinician-facing application that turns anonymized consultation notes into structured reasoning support and editable clinical documentation for clinician review.",
-    problem:
-      "Consultation notes need to be organised into clear considerations, missing information, and usable documentation.",
-    impact:
-      "An authenticated workflow with ranked differentials, red flags, suggested next checks, and editable clinical notes and referral letters.",
-    lesson:
-      "AI-assisted workflows need clear boundaries, structured outputs, and human review built into the experience.",
-    stack: ["Next.js", "React", "TypeScript", "OpenAI", "Clerk", "Vercel"],
-    video: "/videos/clinical-reasoning-demo-15s.mp4",
-    image: "/images/posters/clinical-reasoning-still-800.webp",
-    href: "https://github.com/theo117/clinical-reasoning-assistant",
-    liveHref: "https://assistant.teodordev.co.za",
-  },
-] as const;
+const { links, projects, experience: journey, skills: capabilities, education } = profile;
 
 function ProjectDetails({ project, index, viewer = false }: { project: (typeof projects)[number]; index: number; viewer?: boolean }) {
   return (
@@ -167,55 +87,6 @@ function ProjectDetails({ project, index, viewer = false }: { project: (typeof p
   );
 }
 
-const journey = [
-  {
-    period: "2026 – Now",
-    role: "Software Developer Intern",
-    company: "Pinnacle ICT",
-    copy: "Contributing to software development, debugging, testing, and application support while building practical experience with professional engineering workflows.",
-    current: true,
-  },
-  {
-    period: "2022 – 2025",
-    role: "Software Developer",
-    company: "Teodor Dev Tech",
-    copy: "Delivering self-led and small-client software across Java, Spring Boot, React, Next.js, databases, deployment, and responsive web experiences.",
-    current: false,
-  },
-  {
-    period: "2018 – 2022",
-    role: "IT Technician",
-    company: "Adcock Ingram",
-    copy: "Owned end-user support across workstations, software, networks, printers, and access, building production-minded troubleshooting habits.",
-    current: false,
-  },
-  {
-    period: "2012 – 2015",
-    role: "IT Technician",
-    company: "Netsurit",
-    copy: "Built a foundation in managed IT services, incident resolution, documentation, and clear communication with users and teams.",
-    current: false,
-  },
-];
-
-const capabilities = [
-  {
-    title: "Backend",
-    detail: "Business logic & services",
-    tools: "Java · Spring Boot · REST APIs · JPA · JWT",
-  },
-  {
-    title: "Frontend",
-    detail: "Interfaces people can use",
-    tools: "React · Next.js · JavaScript · Responsive CSS",
-  },
-  {
-    title: "Data & delivery",
-    detail: "From persistence to release",
-    tools: "PostgreSQL · MySQL · JDBC · Git · Vercel · MSI",
-  },
-];
-
 export default function Portfolio() {
   return (
     <div className="site" id="top">
@@ -257,13 +128,13 @@ export default function Portfolio() {
         <section className="hero" aria-labelledby="hero-title">
           <IceScene />
           <div className="hero-top shell">
-            <p className="hero-role">Java & Full-Stack Developer<br /><span>Pretoria, South Africa</span></p>
+            <p className="hero-role">{profile.headline}<br /><span>{profile.location}</span></p>
           </div>
           <div className="hero-title-wrap shell">
             <h1 id="hero-title"><span>Theodore</span><span>Nelson<span className="name-period">.</span></span></h1>
           </div>
           <div className="hero-bottom shell">
-            <p>I turn everyday business problems<br />into software that works.</p>
+            <p>Java and Spring Boot. React and Next.js.<br />Built, tested and maintained with care.</p>
             <a className="round-link" href="#work">Explore my work <span><ArrowDown size={18} /></span></a>
           </div>
         </section>
@@ -273,8 +144,8 @@ export default function Portfolio() {
           <p className="eyebrow">Built for the real world</p>
           <h2 data-reveal>Good software makes<br />the complex feel <em>simple.</em></h2>
           <div className="manifesto-detail" data-reveal>
-            <p>I build business applications with Java, Spring Boot, and React. My background in IT support keeps the people using them at the centre of my work.</p>
-            <a className="text-link" href={links.cvDownload} download>Download my CV <Download size={16} /></a>
+            <p>{profile.summary}</p>
+            <div className="cv-options"><a className="text-link" href={links.cvDownload} download>Full-Stack CV <Download size={16} /></a><a className="text-link" href={links.backendDownload} download>Java / Backend CV <Download size={16} /></a></div>
           </div>
         </section>
 
@@ -285,11 +156,15 @@ export default function Portfolio() {
               <h2>Built around real needs.</h2>
             </div>
             <p>
-              Four applications. Real problems solved.
+              Four applications. Source code and demos.
               <br />
               The same care for making software useful.
             </p>
           </div>
+          <nav className="project-index" aria-label="Direct project links">
+            <a href="#project-list">Skip to project list <ArrowDown size={15} /></a>
+            {projects.map(project => <a key={project.number} href={`#project-${project.number}`}>{project.name} <ArrowUpRight size={15} /></a>)}
+          </nav>
           <ProjectOrbit projects={projects.map(({ number, name, image }) => ({ number, name, image }))}>
             {projects.map((project, index) => (
               <div key={project.number} data-project-panel={project.number} hidden>
@@ -297,7 +172,7 @@ export default function Portfolio() {
               </div>
             ))}
           </ProjectOrbit>
-          <div className="projects">
+          <div className="projects" id="project-list">
             {projects.map((project, index) => (
               <ProjectDetails key={project.number} project={project} index={index} />
             ))}
@@ -330,9 +205,9 @@ export default function Portfolio() {
                   key={item.company}
                 >
                   <div className="experience-meta">
-                    <span>{item.period}</span>
+                    <span>{item.period} · {item.location}</span>
                     <span>
-                      {index < 2 ? "Software development" : "IT support"}
+                      {index < 2 ? item.type : "IT support"}
                     </span>
                   </div>
                   <h3>{item.role}</h3>
@@ -340,7 +215,7 @@ export default function Portfolio() {
                     {item.company}
                     {item.current && <span className="current">Current</span>}
                   </p>
-                  <p>{item.copy}</p>
+                  {item.bullets.length > 1 ? <ul className="experience-bullets">{item.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul> : <p>{item.bullets[0]}</p>}
                 </article>
               ))}
             </div>
@@ -361,14 +236,14 @@ export default function Portfolio() {
           <div className="about-layout" data-reveal>
             <div className="about-copy">
               <p>
-                I’m Theodore, a developer based in Pretoria. Through Teodor Dev
-                Tech and my internship at Pinnacle ICT, I’m building on my IT
-                background with hands-on software development.
+                I’m Theodore, a Java and full-stack developer based in Pretoria.
+                I develop independent applications through Teodor Dev Tech and
+                contribute frontend improvements and prototypes at Pinnacle ICT.
               </p>
               <p>
-                I like working through everyday business problems: the records
-                that need organising, the steps that can be simpler, and the
-                small details that make an application easier to support.
+                My IT support background shapes how I investigate defects,
+                document technical work and communicate with users. I bring that
+                approach to database design, application development and deployment.
               </p>
               <p className="learning-note">
                 <span>Currently developing</span>Deeper Spring architecture,
@@ -382,7 +257,7 @@ export default function Portfolio() {
                   <div>
                     <h3>{group.title}</h3>
                     <p>{group.detail}</p>
-                    <p className="capability-tools">{group.tools}</p>
+                    <p className="capability-tools">{group.items.join(" · ")}</p>
                   </div>
                 </div>
               ))}
@@ -398,56 +273,16 @@ export default function Portfolio() {
               </p>
             </div>
             <div className="credential-list">
-              <a href="/system-development-nqf6.pdf" download>
-                <span className="credential-year">2024</span>
-                <span>
-                  <strong>Systems Development · NQF 6</strong>
-                  <small>Boston City Campus</small>
-                </span>
-                <Download size={17} />
-              </a>
-              <a href="/system-support-nqf5.pdf" download>
-                <span className="credential-year">2017</span>
-                <span>
-                  <strong>Systems Support · NQF 5</strong>
-                  <small>MICT SETA</small>
-                </span>
-                <Download size={17} />
-              </a>
-              <a href="/mcts-certificate.pdf" download>
-                <span className="credential-year">2012</span>
-                <span>
-                  <strong>Microsoft Certified IT Professional</strong>
-                  <small>Torque IT</small>
-                </span>
-                <Download size={17} />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className="shell section" id="references" aria-labelledby="references-heading">
-          <div className="qualifications" data-reveal>
-            <div>
-              <p className="eyebrow" id="references-heading">References</p>
-            </div>
-            <div className="credential-list">
-              <a href="tel:+27657312079">
-                <Phone size={17} />
-                <span>
-                  <strong>Kateka Ngobeni</strong>
-                  <small>Colleague · 0657312079</small>
-                </span>
-                <ArrowUpRight size={17} />
-              </a>
-              <a href="tel:+27712558303">
-                <Phone size={17} />
-                <span>
-                  <strong>Phumlani Mthembu</strong>
-                  <small>Team leader · 0712558303</small>
-                </span>
-                <ArrowUpRight size={17} />
-              </a>
+              {education.map(credential => (
+                <a key={credential.certificate} href={credential.certificate} download>
+                  <span className="credential-year">{credential.period}</span>
+                  <span>
+                    <strong>{credential.name}</strong>
+                    <small>{credential.level} · {credential.institution}</small>
+                  </span>
+                  <Download size={17} aria-label="Download certificate" />
+                </a>
+              ))}
             </div>
           </div>
         </section>
@@ -486,6 +321,7 @@ export default function Portfolio() {
               <p>
                 <MapPin size={17} /> Pretoria, South Africa
               </p>
+              <p id="references">References available on request.</p>
               <div className="contact-socials">
                 <a href={links.github} target="_blank" rel="noreferrer">
                   <Github size={17} /> GitHub
@@ -494,7 +330,10 @@ export default function Portfolio() {
                   <Linkedin size={17} /> LinkedIn
                 </a>
                 <a href={links.cvDownload} download>
-                  <Download size={17} /> Download CV
+                  <Download size={17} /> Full-Stack CV
+                </a>
+                <a href={links.backendDownload} download>
+                  <Download size={17} /> Java / Backend CV
                 </a>
               </div>
             </div>

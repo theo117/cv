@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const motionQuery = "(prefers-reduced-motion: no-preference)";
+function subscribeMotion(callback: () => void) {
+  const query = window.matchMedia(motionQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+const motionAllowed = () => window.matchMedia(motionQuery).matches;
+const serverMotion = () => false;
 
 // Inline the tiny frame document so host-specific .html routing cannot hide the
 // live scene behind its poster. Module/asset URLs still load from this site.
@@ -10,6 +19,8 @@ const sceneDocument = `<!doctype html>
 
 /** Isolate the supplied production renderer; React owns content and page navigation. */
 export default function IceScene() {
+  // The existing poster supplies the reduced-motion view without downloading 3D assets.
+  const animate = useSyncExternalStore(subscribeMotion, motionAllowed, serverMotion);
   const frame = useRef<HTMLIFrameElement>(null);
   const pauseRef = useRef(false);
   const [paused, setPaused] = useState(false);
@@ -20,6 +31,7 @@ export default function IceScene() {
   }, [paused]);
 
   useEffect(() => {
+    if (!animate) return;
     const element = frame.current;
     const sequence = element?.closest<HTMLElement>(".hero-sequence");
     if (!element || !sequence) return;
@@ -128,12 +140,12 @@ export default function IceScene() {
       reduced.removeEventListener("change", changed);
       reset();
     };
-  }, []);
+  }, [animate]);
 
   return (
     <div className="ice-scene" data-status={status}>
       <div className="ice-fallback" aria-hidden="true" />
-      <iframe
+      {animate && <iframe
         ref={frame}
         className="igloo-renderer"
         srcDoc={sceneDocument}
@@ -142,8 +154,8 @@ export default function IceScene() {
         tabIndex={-1}
         sandbox="allow-scripts allow-same-origin"
         onError={() => setStatus("error")}
-      />
-      {status === "ready" && (
+      />}
+      {animate && status === "ready" && (
         <button
           className="motion-toggle"
           onClick={() => setPaused(value => !value)}
