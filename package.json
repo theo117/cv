@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit --incremental false",
+    "cv:generate": "node scripts/generate-targeted-cvs.mjs",
+    "cv:validate": "node scripts/validate-cvs.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.23.12",

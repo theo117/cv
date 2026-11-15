@@ -1,0 +1,14 @@
+/* Preserve the original two-page CV design; only adjust content spacing. */
+@import url('./cv-developer-v2.css');
+.skills p { margin: .8mm 0; }
+.skills { font-size: 10pt; }
+.experience { font-size: 10pt; }
+.experience .entry { margin-top: 2mm; }
+.experience .earlier { margin-top: 2mm; }
+.project ul { margin-top: 1.5mm; }
+.qualification-level { color: var(--muted); font-size: 9pt; margin-top: .5mm; }
+.education h3, .education article:first-of-type h3 { font-size: 11pt; }
+.education article { margin-top: 2.5mm; }
+@media print {
+  .page:last-child .project { margin-top: 2.5mm; padding-bottom: 2.5mm; }
+}

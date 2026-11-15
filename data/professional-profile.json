@@ -1,0 +1,362 @@
+{
+  "name": "Theodore Nelson",
+  "headline": "Java & Full-Stack Developer",
+  "location": "Pretoria, South Africa",
+  "phone": "+27 60 636 0886",
+  "email": "theodorelnelson@outlook.com",
+  "links": {
+    "github": "https://github.com/theo117",
+    "linkedin": "https://www.linkedin.com/in/theodore-nelson-90b05144/",
+    "email": "mailto:theodorelnelson@outlook.com",
+    "phone": "tel:+27606360886",
+    "cv": "https://cv.teodordev.co.za/",
+    "cvDownload": "/Theodore_Nelson_CV_Junior_Fullstack_Developer.pdf",
+    "backendDownload": "/Theodore_Nelson_CV_Junior_Backend_Developer.pdf"
+  },
+  "summary": "Java and full-stack developer with an NQF Level 6 diploma and professional IT support experience. Builds business applications with Spring Boot, Next.js, React, TypeScript and relational databases. Brings Docker deployment, troubleshooting and CRM frontend experience, applying senior-developer feedback to maintainable software and continuing development within an engineering team.",
+  "skills": [
+    {
+      "id": "languages",
+      "title": "Languages",
+      "detail": "Application and query languages",
+      "items": [
+        "Java",
+        "TypeScript",
+        "JavaScript",
+        "SQL"
+      ]
+    },
+    {
+      "id": "backend",
+      "title": "Backend development",
+      "detail": "Business logic and API development",
+      "items": [
+        "Spring Boot",
+        "REST APIs",
+        "Next.js server actions",
+        "JPA",
+        "JDBC",
+        "JWT authentication"
+      ]
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend development",
+      "detail": "Web and desktop interfaces",
+      "items": [
+        "React",
+        "Next.js",
+        "HTML5",
+        "CSS3",
+        "Tailwind CSS",
+        "Vite",
+        "Java Swing"
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Databases",
+      "detail": "Relational modelling and persistence",
+      "items": [
+        "PostgreSQL",
+        "SQLite",
+        "MySQL",
+        "Supabase",
+        "Drizzle ORM"
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Tools & infrastructure",
+      "detail": "Version control and application delivery",
+      "items": [
+        "Git",
+        "GitHub",
+        "GitLab",
+        "Docker",
+        "Linux VPS",
+        "Caddy",
+        "HTTPS",
+        "Vercel"
+      ]
+    },
+    {
+      "id": "engineering",
+      "title": "Testing & engineering",
+      "detail": "Verification and maintenance",
+      "items": [
+        "Vitest",
+        "Debugging",
+        "API integration",
+        "Database migrations",
+        "Zod validation"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "period": "2026 – Present",
+      "role": "Software Developer Intern",
+      "company": "Pinnacle ICT",
+      "location": "Johannesburg",
+      "type": "Internship",
+      "current": true,
+      "bullets": [
+        "Updated shared styling and component layouts in an enterprise CRM using React, TypeScript, Vite and Tailwind CSS.",
+        "Prototyped an adaptive workspace while retaining existing CRM functionality.",
+        "Pushed frontend changes to GitLab development branches for senior-developer review and refined them following technical feedback."
+      ]
+    },
+    {
+      "period": "2022 – Present",
+      "role": "Independent Software Developer",
+      "company": "Teodor Dev Tech",
+      "location": "Pretoria",
+      "type": "Independent projects",
+      "current": true,
+      "bullets": [
+        "Develop independent applications from requirements through frontend interfaces, backend logic, API integration and relational data models.",
+        "Configure Docker and Linux VPS delivery; maintain application source code and releases in GitHub.",
+        "Investigate application, database and deployment defects; refine workflows and add automated checks."
+      ]
+    },
+    {
+      "period": "2018 – 2022",
+      "role": "IT Technician",
+      "company": "Adcock Ingram",
+      "location": "Johannesburg",
+      "type": "IT support",
+      "current": false,
+      "bullets": [
+        "Investigated workstation, software, network, printer and access issues; resolved incidents and guided users."
+      ]
+    },
+    {
+      "period": "2012 – 2015",
+      "role": "IT Technician",
+      "company": "Netsurit",
+      "location": "Johannesburg",
+      "type": "IT support",
+      "current": false,
+      "bullets": [
+        "Provided desktop and basic network support; documented incidents and communicated resolutions to users."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "tradeflow",
+      "number": "01",
+      "name": "TradeFlow SA",
+      "label": "Service business management",
+      "summary": "Built a full-stack platform for South African service businesses to manage customers, services, quotations and invoices.",
+      "problem": "Keep customer records, pricing and billing documents connected throughout a service business workflow.",
+      "impact": "Implemented authenticated Next.js server actions, Zod validation, business-scoped PostgreSQL queries and Drizzle migrations. Quote and invoice workflows include calculated totals, document snapshots and PDF exports.",
+      "lesson": "Docker and SSH deployment configuration targets a Linux VPS behind Caddy. Vitest covers financial calculations and workflow regressions. A separate Spring Boot/JPA API implements authentication and customer endpoints; the web app uses Next.js server code. PayFast, WhatsApp and email code is configuration-dependent.",
+      "stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "PostgreSQL",
+        "Drizzle ORM",
+        "Zod",
+        "Docker",
+        "Vitest"
+      ],
+      "cvStack": [
+        "Next.js",
+        "TypeScript",
+        "PostgreSQL",
+        "Drizzle ORM",
+        "Docker",
+        "Vitest"
+      ],
+      "bullets": [
+        "Built authenticated customer, service, quote and invoice workflows with Next.js server actions, Zod validation and PDF generation.",
+        "Modelled business-scoped PostgreSQL data with Drizzle migrations, transactional writes and document snapshots.",
+        "Configured Docker/VPS delivery behind Caddy and added Vitest workflow checks; implemented a separate Spring Boot/JPA API."
+      ],
+      "video": "/videos/tradeflow-sa-demo-15s.mp4",
+      "image": "/images/posters/tradeflow-800.webp",
+      "href": "https://github.com/theo117/TradeFlow_SA",
+      "liveHref": "https://tradeflow.teodordev.co.za"
+    },
+    {
+      "id": "churchflow",
+      "number": "02",
+      "name": "ChurchFlow",
+      "label": "Church administration",
+      "summary": "Built a Java application for member records, attendance, donations, events and administration reporting.",
+      "problem": "Bring recurring church administration into a connected set of records and workflows.",
+      "impact": "Implemented Spring Boot REST controllers, service logic and JPA repositories backed by PostgreSQL, with JWT authentication and role-based endpoint authorisation.",
+      "lesson": "Separated request DTOs, domain entities and persistence; connected JavaScript screens to the API and included Flyway schema migrations.",
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "REST APIs",
+        "JPA",
+        "PostgreSQL",
+        "Spring Security",
+        "JWT",
+        "JavaScript"
+      ],
+      "cvStack": [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "PostgreSQL",
+        "Spring Security",
+        "JWT"
+      ],
+      "bullets": [
+        "Built REST endpoints and JPA persistence for member and administration workflows, with JWT authentication and role-based access through Spring Security."
+      ],
+      "video": "/videos/churchflow-demo-15s.mp4",
+      "image": "/images/posters/img1-800.webp",
+      "href": "https://github.com/theo117/church-management-system",
+      "liveHref": "https://church.teodordev.co.za"
+    },
+    {
+      "id": "pos",
+      "number": "03",
+      "name": "Desktop Point of Sale",
+      "label": "Packaged desktop application",
+      "summary": "Built an offline-capable Java sales and inventory application with a Swing interface and local SQLite storage.",
+      "problem": "Process sales and maintain stock records without depending on an internet connection.",
+      "impact": "Separated cart calculations, receipt generation and JDBC repositories. Sales and refunds update transactions and stock together using database commits and rollbacks.",
+      "lesson": "Uses BigDecimal for monetary values and a local SQLite database; packaged as a Windows MSI installer for desktop delivery.",
+      "stack": [
+        "Java",
+        "Swing",
+        "JDBC",
+        "SQLite",
+        "MSI"
+      ],
+      "cvStack": [
+        "Java",
+        "Swing",
+        "JDBC",
+        "SQLite",
+        "MSI"
+      ],
+      "bullets": [
+        "Implemented sales, refunds and inventory workflows with Swing and JDBC/SQLite, transactional stock updates and BigDecimal calculations; packaged a Windows MSI installer."
+      ],
+      "video": "/videos/JavaPOS-15-second-demo.mp4",
+      "image": "/images/posters/img3-800.webp",
+      "href": "https://github.com/theo117/POS-App-v1",
+      "installerHref": "https://github.com/theo117/POS-App-v1/releases/download/pos-app-v1/JavaPOS-1.0.0.msi"
+    },
+    {
+      "id": "clinical",
+      "number": "04",
+      "name": "Clinical Reasoning Assistant",
+      "label": "AI-assisted documentation project",
+      "summary": "Built a TypeScript application that organises anonymised consultation notes into structured outputs and editable documents for clinician review.",
+      "problem": "Turn free-text notes into a consistent review and documentation workflow.",
+      "impact": "Implemented a Clerk-authenticated Next.js API route with input validation, OpenAI API communication and configured Ollama or rule-based fallbacks. Typed results support editable notes and referral letters.",
+      "lesson": "Saved cases use per-user browser storage. Outputs require clinician review; this project does not establish medical accuracy or clinical validation.",
+      "stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "OpenAI API",
+        "Clerk"
+      ],
+      "cvStack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "OpenAI API",
+        "Clerk"
+      ],
+      "bullets": [
+        "Implemented an authenticated API, input validation and AI-provider fallbacks to return structured notes and editable referral letters for clinician review."
+      ],
+      "video": "/videos/clinical-reasoning-demo-15s.mp4",
+      "image": "/images/posters/clinical-reasoning-still-800.webp",
+      "href": "https://github.com/theo117/clinical-reasoning-assistant",
+      "liveHref": "https://assistant.teodordev.co.za"
+    }
+  ],
+  "education": [
+    {
+      "period": "2022 – 2024 · Awarded 2025",
+      "name": "Diploma (Dip.) Systems Development",
+      "level": "NQF Level 6",
+      "institution": "Boston City Campus",
+      "certificate": "/system-development-nqf6.pdf"
+    },
+    {
+      "period": "2017",
+      "name": "National Certificate: Information Technology: Systems Support",
+      "level": "NQF Level 5",
+      "institution": "MICT SETA",
+      "certificate": "/system-support-nqf5.pdf"
+    },
+    {
+      "period": "2012",
+      "name": "Microsoft Certified IT Professional",
+      "level": "Enterprise Desktop Support Technician on Windows 7",
+      "institution": "Torque IT",
+      "certificate": "/mcts-certificate.pdf"
+    }
+  ],
+  "variants": {
+    "backend": {
+      "title": "Junior Java / Backend Developer",
+      "filename": "Theodore_Nelson_CV_Junior_Backend_Developer",
+      "summary": "Java developer with an NQF Level 6 diploma and professional IT support experience. Builds Spring Boot REST APIs, authenticated applications and relational data models, alongside Next.js, React and TypeScript projects. Brings Docker deployment, debugging and CRM frontend experience, applying senior-developer feedback to maintainable software while developing within an engineering team.",
+      "skillOrder": [
+        "languages",
+        "backend",
+        "data",
+        "frontend",
+        "engineering",
+        "delivery"
+      ],
+      "projectOrder": [
+        "tradeflow",
+        "churchflow",
+        "pos",
+        "clinical"
+      ],
+      "projectOverrides": {
+        "tradeflow": [
+          "Built customer, service, quote and invoice logic with Next.js server actions, Zod validation and PDF generation.",
+          "Modelled PostgreSQL data with Drizzle migrations, business-scoped queries, transactional writes and document snapshots.",
+          "Implemented a separate Spring Boot/JPA API; configured Docker/VPS delivery behind Caddy and added Vitest workflow checks."
+        ],
+        "clinical": [
+          "Connected a typed Next.js API to AI providers with input validation and fallback handling, returning structured documents for clinician review."
+        ]
+      }
+    },
+    "fullstack": {
+      "title": "Junior Full-Stack Developer",
+      "filename": "Theodore_Nelson_CV_Junior_Fullstack_Developer",
+      "skillOrder": [
+        "languages",
+        "frontend",
+        "backend",
+        "data",
+        "delivery",
+        "engineering"
+      ],
+      "projectOrder": [
+        "tradeflow",
+        "clinical",
+        "churchflow",
+        "pos"
+      ],
+      "projectOverrides": {
+        "tradeflow": [
+          "Built React/Next.js interfaces and authenticated server actions for customers, services, quotes, invoices and PDF exports.",
+          "Implemented Zod validation and business-scoped PostgreSQL data access with Drizzle migrations and transactional writes.",
+          "Configured Docker/VPS delivery behind Caddy and added Vitest workflow checks; implemented a separate Spring Boot/JPA API."
+        ]
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://cv.teodordev.co.za"),
   title: "Theodore Nelson — Software Developer",
   description:
-    "Java and full-stack developer building practical business software with Spring Boot, React, Next.js, and SQL.",
+    "Java and full-stack developer in Pretoria with an NQF Level 6 diploma, professional IT support experience and Spring Boot, Next.js, TypeScript and PostgreSQL projects.",
   keywords: [
     "Theodore Nelson",
     "Java Developer",
@@ -60,12 +60,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en-ZA">
       <head>
         <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        {/* Discover the renderer before the iframe's module loader requests it. */}
-        <link rel="modulepreload" href="/igloo/scene.js" />
-        <link rel="modulepreload" href="/igloo/assets/igloo-runtime.js" />
       </head>
       <body>{children}</body>
     </html>

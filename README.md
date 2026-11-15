@@ -29,7 +29,10 @@ The static production site is exported to `out/`.
 
 ## Content
 
-The primary page is in `components/portfolio.tsx`. Visual styling and responsive behavior are in `app/globals.css`. Recruiter downloads, project captures, and metadata assets live in `public/`.
+The shared professional content is in `data/professional-profile.json`. It supplies
+the portfolio in `components/portfolio.tsx` and both targeted CVs. Visual styling
+and responsive behaviour are in `app/globals.css`. Downloads and project media
+live in `public/`.
 
 The site intentionally has no form backend, analytics dependency, remote font request, or public API key. Contact actions use direct email, telephone, LinkedIn, and GitHub links.
 
@@ -41,18 +44,38 @@ After replacing a source screenshot, run `node scripts/generate-project-posters.
 and commit the generated files in `public/images/posters/`. The script uses the
 Sharp package included with Next.js. Videos are requested only after pressing play.
 
-## Downloadable developer CV
+## Targeted developer CVs
 
-The active download is `public/Theodore_Nelson_CV_Junior_Developer.pdf`.
-Edit `cv-junior-developer.html` and `assets/css/cv-developer-v2.css`, then run:
+The default download is the Full-Stack version; the Java / Backend version is
+also linked in the introduction and contact section:
+
+- `public/Theodore_Nelson_CV_Junior_Fullstack_Developer.pdf`
+- `public/Theodore_Nelson_CV_Junior_Backend_Developer.pdf`
+
+Edit `data/professional-profile.json`, then run:
 
 ```bash
-node scripts/generate-developer-cv.mjs
+npm run cv:generate
+npm run cv:validate
+npm run lint
+npm run typecheck
+npm run build
 ```
 
-Requires local Chrome/Chromium (or `CV_BROWSER` set to its executable). The script
-uses a temporary browser profile and exports real, tagged text with clickable links.
-Run `npm run build` after regeneration to include the PDF in the static export.
-The older `print-cv.html`, shared legacy stylesheet and PowerShell script belong
-to the separate Systems Development CV; they do not generate the active download.
-See `CV-DESIGN-REVIEW.md` for sources, resolved discrepancies and validation.
+Generation requires local Chrome/Chromium (or `CV_BROWSER` set to its executable).
+It writes `cv-junior-backend.html`, `cv-junior-fullstack.html` and the two new PDFs.
+Use `node scripts/generate-targeted-cvs.mjs --html-only` to prepare HTML without a
+browser. The targeted stylesheet extends the existing CV design. Each summary
+must contain 45–65 words.
+
+Validation requires Poppler's `pdfinfo` and `pdftotext`. It checks two tagged A4
+pages, complete content on the intended pages, contact consistency, 16 clickable
+links per PDF, referee privacy and footer clearance. Render the PDFs and inspect
+each page after changing content; automated text extraction alone cannot establish
+that a document is visually correct. No application test suite is configured.
+
+The original developer PDF is preserved in `archive/original-cvs/`, outside the
+public export because it contains referee contact details. The original
+`cv-junior-developer.html`, legacy generator, `print-cv.html`, support CV source
+and Systems Development PDF are retained for reference. They do not generate the
+current downloads. See `CV_IMPROVEMENT_REPORT.md` for evidence and validation.
