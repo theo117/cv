@@ -6,4 +6,9 @@
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url><loc>https://cv.teodordev.co.za/engineering/</loc></url>
+  <url><loc>https://cv.teodordev.co.za/engineering/tradeflow/</loc></url>
+  <url><loc>https://cv.teodordev.co.za/engineering/churchflow/</loc></url>
+  <url><loc>https://cv.teodordev.co.za/engineering/java-pos/</loc></url>
+  <url><loc>https://cv.teodordev.co.za/engineering/clinical-reasoning-assistant/</loc></url>
 </urlset>

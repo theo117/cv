@@ -1,0 +1,538 @@
+{
+  "projectId": "churchflow",
+  "repository": "church-management-system",
+  "title": "ChurchFlow",
+  "identity": "Java backend & REST architecture",
+  "engineeringSummary": "A Java 21 Spring application separates HTTP endpoints, service logic, DTOs and JPA persistence, with stateless JWT access rules.",
+  "inspectedCommit": "2336faa02a513a1ad8989a97d6d11bae9d83cc6b",
+  "inspectedAt": "2026-12-05",
+  "verificationStatus": "source-reviewed",
+  "sourceReferences": [
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/service/MemberService.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/service/MemberService.java"
+    },
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java"
+    },
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/repository/MemberRepository.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/repository/MemberRepository.java"
+    },
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/domain/Member.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/domain/Member.java"
+    },
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/dto/MemberRequest.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/dto/MemberRequest.java"
+    },
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/dto/MemberDetailsResponse.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/dto/MemberDetailsResponse.java"
+    },
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java"
+    },
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java"
+    },
+    {
+      "id": "backend/src/main/java/com/churchmanagement/api/security/JwtService.java",
+      "path": "backend/src/main/java/com/churchmanagement/api/security/JwtService.java"
+    },
+    {
+      "id": "backend/pom.xml",
+      "path": "backend/pom.xml"
+    },
+    {
+      "id": "backend/src/main/resources/application.properties",
+      "path": "backend/src/main/resources/application.properties"
+    },
+    {
+      "id": "backend/src/main/resources/db/migration/V2__Add_authentication_fields.sql",
+      "path": "backend/src/main/resources/db/migration/V2__Add_authentication_fields.sql"
+    },
+    {
+      "id": "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java",
+      "path": "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java"
+    },
+    {
+      "id": "backend/src/test/java/com/churchmanagement/api/security/SecurityIntegrationTest.java",
+      "path": "backend/src/test/java/com/churchmanagement/api/security/SecurityIntegrationTest.java"
+    },
+    {
+      "id": "js/api.js",
+      "path": "js/api.js"
+    },
+    {
+      "id": "js/members.js",
+      "path": "js/members.js"
+    },
+    {
+      "id": "tests/api.cjs",
+      "path": "tests/api.cjs"
+    }
+  ],
+  "architecture": [
+    {
+      "title": "From JavaScript to relational records",
+      "description": "Security filters run before the controllers. The configured main database driver is PostgreSQL; the Maven H2 dependency is not evidence of a production H2 database.",
+      "nodes": [
+        {
+          "id": "frontend",
+          "label": "HTML / CSS / JavaScript",
+          "detail": "js/api.js sends JSON requests with a bearer token and handles HTTP response boundaries.",
+          "x": 0,
+          "y": 0,
+          "sources": [
+            "js/api.js"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "security",
+          "label": "Spring Security + JWT",
+          "detail": "The filter verifies signed tokens and enabled users, then endpoint rules check authorities.",
+          "x": 1,
+          "y": 0,
+          "sources": [
+            "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java",
+            "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "controller",
+          "label": "REST controllers",
+          "detail": "MemberController maps HTTP methods and delegates typed request records to the service.",
+          "x": 2,
+          "y": 0,
+          "sources": [
+            "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "service",
+          "label": "MemberService",
+          "detail": "Constructor-supplied dependencies support business operations and mapping entities to response DTOs.",
+          "x": 2,
+          "y": 1,
+          "sources": [
+            "backend/src/main/java/com/churchmanagement/api/service/MemberService.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "repository",
+          "label": "Spring Data JPA",
+          "detail": "MemberRepository exposes persistence operations for Member entities.",
+          "x": 1,
+          "y": 1,
+          "sources": [
+            "backend/src/main/java/com/churchmanagement/api/repository/MemberRepository.java",
+            "backend/src/main/java/com/churchmanagement/api/domain/Member.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "database",
+          "label": "PostgreSQL configuration",
+          "detail": "The main datasource uses the PostgreSQL driver. H2 is also present in Maven and security test configuration.",
+          "x": 0,
+          "y": 1,
+          "sources": [
+            "backend/src/main/resources/application.properties",
+            "backend/pom.xml"
+          ],
+          "status": "verified-implementation"
+        }
+      ],
+      "edges": [
+        {
+          "source": "frontend",
+          "target": "security",
+          "label": "HTTP + bearer"
+        },
+        {
+          "source": "security",
+          "target": "controller",
+          "label": "authorized request"
+        },
+        {
+          "source": "controller",
+          "target": "service",
+          "label": "DTO"
+        },
+        {
+          "source": "service",
+          "target": "repository",
+          "label": "entity operations"
+        },
+        {
+          "source": "repository",
+          "target": "database",
+          "label": "SQL"
+        }
+      ],
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java",
+        "backend/src/main/java/com/churchmanagement/api/service/MemberService.java",
+        "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java",
+        "backend/src/main/java/com/churchmanagement/api/repository/MemberRepository.java",
+        "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java",
+        "backend/src/main/resources/application.properties"
+      ],
+      "status": "verified-implementation",
+      "height": 430
+    }
+  ],
+  "workflows": [
+    {
+      "title": "Create a member",
+      "steps": [
+        {
+          "title": "Send the form",
+          "text": "The frontend member form calls saveRecord; js/api.js serializes JSON and sends POST /members with a bearer token."
+        },
+        {
+          "title": "Authenticate and authorize",
+          "text": "The JWT filter checks the token and current enabled user. POST /api/members permits ADMIN, PASTOR, SECRETARY and TREASURER."
+        },
+        {
+          "title": "Map the request",
+          "text": "MemberController accepts MemberRequest and calls createMember. This path has no Bean Validation annotations; stronger field validation is an improvement."
+        },
+        {
+          "title": "Apply member rules",
+          "text": "MemberService copies profile fields, assigns MEMBER and enabled status, and uses the injected PasswordEncoder for account provisioning."
+        },
+        {
+          "title": "Persist and map back",
+          "text": "MemberRepository saves the entity. The service returns MemberDetailsResponse without a password hash; Spring serializes it to JSON."
+        },
+        {
+          "title": "Handle response errors",
+          "text": "The shared JavaScript helper times out requests, logs out on authenticated 401 responses and throws on other failures. Missing members currently use generic service exceptions."
+        }
+      ],
+      "sources": [
+        "js/members.js",
+        "js/api.js",
+        "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java",
+        "backend/src/main/java/com/churchmanagement/api/service/MemberService.java",
+        "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java",
+        "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java",
+        "backend/src/main/java/com/churchmanagement/api/dto/MemberRequest.java",
+        "backend/src/main/java/com/churchmanagement/api/dto/MemberDetailsResponse.java"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "codeExamples": [
+    {
+      "title": "Inject dependencies through the constructor",
+      "path": "backend/src/main/java/com/churchmanagement/api/service/MemberService.java",
+      "startLine": 17,
+      "endLine": 27,
+      "code": "    private final MemberRepository memberRepository;\n    private final PasswordEncoder passwordEncoder;\n\n    public MemberService(\n            MemberRepository memberRepository,\n            PasswordEncoder passwordEncoder) {\n\n        this.memberRepository = memberRepository;\n        this.passwordEncoder = passwordEncoder;\n    }\n",
+      "language": "java",
+      "problem": "A service needs persistence and password encoding without constructing those dependencies itself.",
+      "explanation": "Spring supplies the repository and encoder. Final fields make those dependencies explicit. A test can construct the service with mocks instead of a real database.",
+      "concept": "Constructor dependency injection and separation of responsibilities",
+      "limitation": "Injecting dependencies supports testability but does not itself establish test coverage.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/service/MemberService.java"
+      ]
+    },
+    {
+      "title": "Let the controller delegate",
+      "path": "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java",
+      "startLine": 38,
+      "endLine": 46,
+      "code": "    @PostMapping\n    public MemberDetailsResponse createMember(\n            @RequestBody MemberRequest request) {\n                System.out.println(\">>> CREATE MEMBER HIT\");\n\n        return memberService.createMember(request);\n    }\n    @PutMapping(\"/{id}\")\npublic MemberDetailsResponse updateMember(",
+      "language": "java",
+      "problem": "Translate an HTTP request into a service operation.",
+      "explanation": "The controller binds JSON to MemberRequest and delegates to MemberService. Persistence stays outside this controller method.",
+      "concept": "Layered architecture and DTO boundaries",
+      "limitation": "The inspected request/controller lack Bean Validation annotations, and the debug print should be removed in a cleanup.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java"
+      ]
+    },
+    {
+      "title": "Authorize writes by role",
+      "path": "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java",
+      "startLine": 96,
+      "endLine": 110,
+      "code": "        .requestMatchers(HttpMethod.POST,\n                \"/api/members\", \"/api/events\", \"/api/donations\",\n                \"/api/volunteers\", \"/api/communications\")\n        .hasAnyRole(\"ADMIN\", \"PASTOR\", \"SECRETARY\", \"TREASURER\")\n\n        .requestMatchers(HttpMethod.PUT,\n                \"/api/members/**\", \"/api/events/**\", \"/api/donations/**\",\n                \"/api/volunteers/**\", \"/api/communications/**\")\n        .hasAnyRole(\"ADMIN\", \"PASTOR\", \"SECRETARY\", \"TREASURER\")\n\n        .requestMatchers(HttpMethod.DELETE,\n                \"/api/members/**\", \"/api/events/**\", \"/api/donations/**\",\n                \"/api/volunteers/**\", \"/api/communications/**\")\n        .hasAnyRole(\"ADMIN\", \"PASTOR\", \"SECRETARY\", \"TREASURER\")\n",
+      "language": "java",
+      "problem": "Authenticated users do not all have the same write permissions.",
+      "explanation": "POST, PUT and DELETE on the listed resources permit ADMIN, PASTOR, SECRETARY and TREASURER. Subsequent rules permit API GET to these roles plus MEMBER; unmatched routes are denied.",
+      "concept": "Authentication versus role-based authorization",
+      "limitation": "These rules are broad across several resource types. Do not infer narrower finance permissions from a role name.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java"
+      ]
+    },
+    {
+      "title": "Reject invalid or disabled identities",
+      "path": "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java",
+      "startLine": 61,
+      "endLine": 76,
+      "code": "            UserDetails user = userDetailsService.loadUserByUsername(username);\n\n            if (!user.isEnabled() || !jwtService.isTokenValid(jwt, user)) {\n                reject(response);\n                return;\n            }\n\n            if (SecurityContextHolder.getContext().getAuthentication() == null) {\n                UsernamePasswordAuthenticationToken authToken =\n                        new UsernamePasswordAuthenticationToken(\n                                user,\n                                null,\n                                user.getAuthorities());\n\n                authToken.setDetails(\n                        new WebAuthenticationDetailsSource()",
+      "language": "java",
+      "problem": "A signed token should not grant access when the current account is disabled.",
+      "explanation": "The filter loads the user, checks enabled status and token validity, then builds a Spring security context from current authorities. Other branches reject malformed or invalid tokens with 401.",
+      "concept": "Stateless request authentication",
+      "limitation": "JWT validity and role authorization are different boundaries. Token storage and account lifecycle still matter.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java"
+      ]
+    },
+    {
+      "title": "Keep donation cents in the response",
+      "path": "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java",
+      "startLine": 29,
+      "endLine": 42,
+      "code": "        DonationUpsertRequest request = new DonationUpsertRequest(\n            \"Donor\", \"General\", new BigDecimal(\"1234.56\"), \"Sep 12\"\n        );\n        assertEquals(\"R1,234.56\", service.createDonation(request).amount());\n        assertEquals(\"R1,234.56\", service.donations().getFirst().amount());\n        assertEquals(\"R1,234.56\", service.updateDonation(1L, request).amount());\n\n        donation.setAmount(new BigDecimal(\"0.01\"));\n        assertEquals(\"R0.01\", service.donations().getFirst().amount());\n        donation.setAmount(new BigDecimal(\"1200.00\"));\n        assertEquals(\"R1,200\", service.donations().getFirst().amount());\n    }\n}\n",
+      "language": "java",
+      "problem": "A donation amount should not lose cents when created, listed or edited.",
+      "explanation": "JUnit assertions compare formatted outputs for 1234.56, 0.01 and 1200.00. Mockito supplies repository behavior, so this is a service formatting regression test.",
+      "concept": "BigDecimal and focused regression testing",
+      "limitation": "Persistence is mocked. This does not test a database round-trip, and the suite was not executed here.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java"
+      ]
+    },
+    {
+      "title": "Handle empty and unauthorized responses",
+      "path": "js/api.js",
+      "startLine": 54,
+      "endLine": 69,
+      "code": "    if (response.status === 401 && onUnauthorized) {\n      onUnauthorized();\n      return;\n    }\n    if (!response.ok) {\n      throw new Error(`HTTP ${response.status}`);\n    }\n    if (response.status === 204 || ignoreResponseBody) {\n      return null;\n    }\n    return await response.json();\n  } finally {\n    clearTimeout(timeout);\n    options.signal?.removeEventListener(\"abort\", abortFromCaller);\n  }\n}",
+      "language": "javascript",
+      "problem": "Not every successful response has JSON, and expired sessions need a clear response.",
+      "explanation": "401 triggers the supplied logout callback. Non-success status throws. A 204 or deliberately ignored response body returns null instead of attempting JSON parsing.",
+      "concept": "HTTP response contracts",
+      "limitation": "The helper handles transport boundaries; it cannot replace server-side authorization or field validation.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "js/api.js"
+      ]
+    }
+  ],
+  "technicalDecisions": [
+    {
+      "title": "Keep entity and response shapes separate",
+      "requirement": "Persist account details while returning a safe member profile.",
+      "approach": "Use MemberRequest and MemberDetailsResponse records around MemberService.",
+      "fit": "The response lists profile/role/enabled fields rather than returning the entity wholesale.",
+      "advantages": "Password hashes are absent from the shown response DTO.",
+      "tradeoffs": "Manual mapping must stay consistent as fields evolve. Request records currently do not constrain field content.",
+      "alternatives": "Mapping libraries and Bean Validation could reduce mapping drift and improve validation.",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/service/MemberService.java",
+        "backend/src/main/java/com/churchmanagement/api/dto/MemberRequest.java",
+        "backend/src/main/java/com/churchmanagement/api/dto/MemberDetailsResponse.java",
+        "backend/src/main/java/com/churchmanagement/api/domain/Member.java"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Stateless bearer authentication",
+      "requirement": "Authorize frontend API calls without server HTTP sessions.",
+      "approach": "Verify JWT signature/expiry and load current account authorities per request.",
+      "fit": "The security filter populates the context before controller execution.",
+      "advantages": "Enabled status and current authorities are checked against the account.",
+      "tradeoffs": "Browser token handling, expiry and provisioning remain security responsibilities.",
+      "alternatives": "Server sessions or a managed identity provider are alternatives for different account requirements.",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java",
+        "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java",
+        "backend/src/main/java/com/churchmanagement/api/security/JwtService.java"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Schema migration needs a single policy",
+      "requirement": "Evolve a relational schema predictably.",
+      "approach": "Flyway dependencies and a V2 authentication migration coexist with Hibernate ddl-auto=update.",
+      "fit": "The migration records an explicit authentication schema change.",
+      "advantages": "There is a source-controlled migration to inspect.",
+      "tradeoffs": "Automatic schema update still weakens a claim of fully controlled database evolution.",
+      "alternatives": "Adopt an explicit baseline and migrations with ddl-auto=validate after testing upgrade paths.",
+      "sources": [
+        "backend/pom.xml",
+        "backend/src/main/resources/application.properties",
+        "backend/src/main/resources/db/migration/V2__Add_authentication_fields.sql"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "engineeringChallenges": [
+    {
+      "title": "Preserve cents through donation editing",
+      "problem": "Formatted financial responses can hide fractional values.",
+      "investigation": "The DonationPrecisionTest source exercises create/list/update through DashboardService with a mocked repository.",
+      "solution": "Use BigDecimal inputs and assert the formatted response for cent values and whole amounts.",
+      "verification": "Regression assertions are present in source. Their execution and database behavior were not verified here.",
+      "lesson": "Test the actual boundary being protected: this test guards response formatting, not database arithmetic.",
+      "sources": [
+        "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "testing": [
+    {
+      "title": "Donation regression test",
+      "text": "JUnit and Mockito exercise create/list/update response formatting for fractional and whole monetary amounts. The test does not use a real database and was not run in this task.",
+      "sources": [
+        "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Security integration tests exist",
+      "text": "The inspected suite uses Spring test support and H2 test configuration to exercise security rules. Presence is verified; passing results are not claimed.",
+      "sources": [
+        "backend/src/test/java/com/churchmanagement/api/security/SecurityIntegrationTest.java"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Frontend request tests",
+      "text": "tests/api.cjs mocks fetch to verify bearer headers, create/update JSON, empty DELETE responses, 401 handling and network/HTTP failures. jsdom is required; these repository tests were inspected, not run.",
+      "sources": [
+        "tests/api.cjs",
+        "js/api.js"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "security": [
+    {
+      "title": "Endpoint rules are explicit",
+      "text": "Auth and health are public; admin routes require ADMIN. Listed write routes permit four staff roles; MEMBER is included in API GET access. Unmatched requests are denied.",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Invalid JWTs are rejected",
+      "text": "The filter rejects malformed/invalid tokens and disabled users. JwtService checks signature and expiry and rejects weak configured signing secrets.",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java",
+        "backend/src/main/java/com/churchmanagement/api/security/JwtService.java"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Provisioning needs improvement",
+      "text": "The service provisions members with a fixed temporary password. An expiring activation flow and stronger server validation would improve this boundary; no credential values are shown.",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/service/MemberService.java",
+        "backend/src/main/java/com/churchmanagement/api/dto/MemberRequest.java"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "developmentHistory": [
+    {
+      "date": "2026-09-12",
+      "commit": "dba514af91b8b459557a636535e1f99cfaac9adb",
+      "title": "Fix donation response precision for editing",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-09-12",
+      "commit": "b1786f880e7b2d446e471abfa02dc715ac1cf022",
+      "title": "Prepare production deployment",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-09-20",
+      "commit": "27d717d2e820a36089be854082814c47f0fbc66c",
+      "title": "Rewrite Church Management System README to a cleaner professional structure",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-09-27",
+      "commit": "2336faa02a513a1ad8989a97d6d11bae9d83cc6b",
+      "title": "fix: harden authentication and authorization",
+      "status": "verified-implementation",
+      "sources": []
+    }
+  ],
+  "lessonsLearned": [],
+  "futureImprovements": [
+    {
+      "title": "Validate requests and centralize errors",
+      "text": "Add field constraints and exception mapping so invalid requests and missing members return predictable status codes.",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java",
+        "backend/src/main/java/com/churchmanagement/api/service/MemberService.java",
+        "backend/src/main/java/com/churchmanagement/api/dto/MemberRequest.java"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Improve account activation",
+      "text": "Replace fixed temporary provisioning with unique, expiring activation and explicit password setup.",
+      "sources": [
+        "backend/src/main/java/com/churchmanagement/api/service/MemberService.java"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Exercise a PostgreSQL upgrade path",
+      "text": "Add database-backed member and donation integration tests and reconcile Flyway with automatic Hibernate schema updates.",
+      "sources": [
+        "backend/src/main/resources/application.properties",
+        "backend/src/main/resources/db/migration/V2__Add_authentication_fields.sql",
+        "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java"
+      ],
+      "status": "proposed-improvement"
+    }
+  ],
+  "status": "verified-implementation",
+  "sources": [
+    "backend/src/main/java/com/churchmanagement/api/service/MemberService.java",
+    "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java",
+    "backend/src/main/java/com/churchmanagement/api/repository/MemberRepository.java",
+    "backend/src/main/java/com/churchmanagement/api/domain/Member.java",
+    "backend/src/main/java/com/churchmanagement/api/dto/MemberRequest.java",
+    "backend/src/main/java/com/churchmanagement/api/dto/MemberDetailsResponse.java",
+    "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java",
+    "backend/src/main/java/com/churchmanagement/api/security/JwtAuthenticationFilter.java",
+    "backend/src/main/java/com/churchmanagement/api/security/JwtService.java",
+    "backend/pom.xml",
+    "backend/src/main/resources/application.properties",
+    "backend/src/main/resources/db/migration/V2__Add_authentication_fields.sql",
+    "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java",
+    "backend/src/test/java/com/churchmanagement/api/security/SecurityIntegrationTest.java",
+    "js/api.js",
+    "js/members.js",
+    "tests/api.cjs"
+  ]
+}

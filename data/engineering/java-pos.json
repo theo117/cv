@@ -1,0 +1,711 @@
+{
+  "projectId": "java-pos",
+  "repository": "POS-App-v1",
+  "title": "Java Desktop POS",
+  "identity": "Core Java, JDBC & transaction integrity",
+  "engineeringSummary": "Two interfaces reach local SQLite repositories. Checkout and refund operations keep sales, line items and stock changes within one JDBC transaction.",
+  "inspectedCommit": "8131eb05ab1a31e22cfeea1716ebaa9544205374",
+  "inspectedAt": "2026-12-05",
+  "verificationStatus": "source-reviewed",
+  "sourceReferences": [
+    {
+      "id": "POSApp-main/src/SaleRepository.java",
+      "path": "POSApp-main/src/SaleRepository.java"
+    },
+    {
+      "id": "POSApp-main/src/CartService.java",
+      "path": "POSApp-main/src/CartService.java"
+    },
+    {
+      "id": "POSApp-main/src/CartItem.java",
+      "path": "POSApp-main/src/CartItem.java"
+    },
+    {
+      "id": "POSApp-main/src/Product.java",
+      "path": "POSApp-main/src/Product.java"
+    },
+    {
+      "id": "POSApp-main/src/CartTotals.java",
+      "path": "POSApp-main/src/CartTotals.java"
+    },
+    {
+      "id": "POSApp-main/src/MoneyUtils.java",
+      "path": "POSApp-main/src/MoneyUtils.java"
+    },
+    {
+      "id": "POSApp-main/src/DatabaseManager.java",
+      "path": "POSApp-main/src/DatabaseManager.java"
+    },
+    {
+      "id": "POSApp-main/src/PasswordUtils.java",
+      "path": "POSApp-main/src/PasswordUtils.java"
+    },
+    {
+      "id": "POSApp-main/src/UserRepository.java",
+      "path": "POSApp-main/src/UserRepository.java"
+    },
+    {
+      "id": "POSApp-main/src/ModernPosLauncherMain.java",
+      "path": "POSApp-main/src/ModernPosLauncherMain.java"
+    },
+    {
+      "id": "POSApp-main/src/PosApiServer.java",
+      "path": "POSApp-main/src/PosApiServer.java"
+    },
+    {
+      "id": "POSApp-main/src/WebSessionManager.java",
+      "path": "POSApp-main/src/WebSessionManager.java"
+    },
+    {
+      "id": "POSApp-main/src/JavaPOS.java",
+      "path": "POSApp-main/src/JavaPOS.java"
+    },
+    {
+      "id": "POSApp-main/modern-ui/app.js",
+      "path": "POSApp-main/modern-ui/app.js"
+    },
+    {
+      "id": "POSApp-main/build.xml",
+      "path": "POSApp-main/build.xml"
+    },
+    {
+      "id": "POSApp-main/build-installer-msi.bat",
+      "path": "POSApp-main/build-installer-msi.bat"
+    },
+    {
+      "id": ".github/workflows/build-msi.yml",
+      "path": ".github/workflows/build-msi.yml"
+    }
+  ],
+  "architecture": [
+    {
+      "title": "Two entry paths, shared persistence",
+      "description": "Swing uses CartService. The browser server has its own cart reconstruction and totals logic; only verified shared persistence is shown.",
+      "nodes": [
+        {
+          "id": "swing",
+          "label": "Java Swing UI",
+          "detail": "JavaPOS delegates cart operations to CartService and checkout persistence to SaleRepository.",
+          "x": 0,
+          "y": 0,
+          "sources": [
+            "POSApp-main/src/JavaPOS.java",
+            "POSApp-main/src/CartService.java",
+            "POSApp-main/src/SaleRepository.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "cart",
+          "label": "CartService",
+          "detail": "Owns the Swing cart and uses composed CartItem / Product objects and BigDecimal totals.",
+          "x": 1,
+          "y": 0,
+          "sources": [
+            "POSApp-main/src/CartService.java",
+            "POSApp-main/src/CartItem.java",
+            "POSApp-main/src/Product.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "browser",
+          "label": "Browser interface",
+          "detail": "The optional modern-ui sends requests to the embedded Java HTTP server.",
+          "x": 0,
+          "y": 1,
+          "sources": [
+            "POSApp-main/modern-ui/app.js",
+            "POSApp-main/src/PosApiServer.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "http",
+          "label": "Java HTTP server",
+          "detail": "PosApiServer handles routes, rebuilds cart items and calculates totals independently of CartService.",
+          "x": 1,
+          "y": 1,
+          "sources": [
+            "POSApp-main/src/PosApiServer.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "repos",
+          "label": "Repository classes",
+          "detail": "SaleRepository coordinates sales and inventory through one JDBC connection.",
+          "x": 2,
+          "y": 0,
+          "sources": [
+            "POSApp-main/src/SaleRepository.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "jdbc",
+          "label": "JDBC / DatabaseManager",
+          "detail": "Connection configuration enables foreign keys and busy timeout; initialization creates schema and WAL mode.",
+          "x": 2,
+          "y": 1,
+          "sources": [
+            "POSApp-main/src/DatabaseManager.java"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "sqlite",
+          "label": "Local SQLite file",
+          "detail": "Stored under the OS application data directory, suitable for a locally installed application.",
+          "x": 2,
+          "y": 2,
+          "sources": [
+            "POSApp-main/src/DatabaseManager.java"
+          ],
+          "status": "verified-implementation"
+        }
+      ],
+      "edges": [
+        {
+          "source": "swing",
+          "target": "cart",
+          "label": ""
+        },
+        {
+          "source": "cart",
+          "target": "repos",
+          "label": ""
+        },
+        {
+          "source": "browser",
+          "target": "http",
+          "label": "HTTP"
+        },
+        {
+          "source": "http",
+          "target": "repos",
+          "label": ""
+        },
+        {
+          "source": "repos",
+          "target": "jdbc",
+          "label": ""
+        },
+        {
+          "source": "jdbc",
+          "target": "sqlite",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "POSApp-main/src/SaleRepository.java",
+        "POSApp-main/src/CartService.java",
+        "POSApp-main/src/DatabaseManager.java",
+        "POSApp-main/src/PosApiServer.java",
+        "POSApp-main/src/JavaPOS.java"
+      ],
+      "status": "verified-implementation",
+      "height": 600
+    }
+  ],
+  "workflows": [
+    {
+      "title": "Checkout from the Swing application",
+      "steps": [
+        {
+          "title": "Build and total the cart",
+          "text": "CartService owns CartItems; each item combines a Product with quantity. calculateTotals sums line values and rounds subtotal, tax and total with MoneyUtils."
+        },
+        {
+          "title": "Open one JDBC connection",
+          "text": "saveSale opens the connection using try-with-resources and disables auto-commit."
+        },
+        {
+          "title": "Validate and reserve stock",
+          "text": "The repository looks up current products, rejects missing/insufficient stock, updates quantities and records inventory movements using that connection."
+        },
+        {
+          "title": "Write sale and line items",
+          "text": "insertSale uses a PreparedStatement and RETURN_GENERATED_KEYS. The generated sale ID is used when batching item inserts."
+        },
+        {
+          "title": "Commit or roll back",
+          "text": "Commit follows all writes. SQLException triggers rollback and is rethrown. Auto-commit is restored in finally and the connection closes."
+        }
+      ],
+      "sources": [
+        "POSApp-main/src/SaleRepository.java",
+        "POSApp-main/src/CartService.java",
+        "POSApp-main/src/MoneyUtils.java"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Refund a completed sale",
+      "steps": [
+        {
+          "title": "Retrieve and check the original",
+          "text": "Load the sale in the transaction. Reject a missing record or a status other than COMPLETED."
+        },
+        {
+          "title": "Record a local reversal",
+          "text": "Create a REFUND sale with negative totals and a link to the original sale; insert negative refund line quantities and values."
+        },
+        {
+          "title": "Restore the inventory",
+          "text": "Mark the original REFUNDED, look up products and add quantities back. Inventory movements use the same connection."
+        },
+        {
+          "title": "Commit the reversal",
+          "text": "Commit only after the related writes succeed; SQLExceptions roll back. This records a local accounting reversal, not an external payment-provider refund."
+        }
+      ],
+      "sources": [
+        "POSApp-main/src/SaleRepository.java"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "codeExamples": [
+    {
+      "title": "Commit the sale and its stock together",
+      "path": "POSApp-main/src/SaleRepository.java",
+      "startLine": 30,
+      "endLine": 51,
+      "code": "        try (Connection connection = databaseManager.getConnection())\n        {\n            connection.setAutoCommit(false);\n            try\n            {\n                validateAndReserveStock(connection, cartItems);\n                int saleId = insertSale(connection, totals, paymentMethod, cashAmount, changeAmount, \"COMPLETED\", null);\n                insertSaleItems(connection, saleId, cartItems);\n                connection.commit();\n            }\n            catch (SQLException ex)\n            {\n                connection.rollback();\n                throw ex;\n            }\n            finally\n            {\n                connection.setAutoCommit(true);\n            }\n        }\n    }\n",
+      "language": "java",
+      "problem": "A failed checkout must not leave stock reduced without a recorded sale.",
+      "explanation": "Disabling auto-commit groups stock updates, generated sale creation and line-item insertion. The same connection reaches each helper. A SQL exception rolls the transaction back before it escapes.",
+      "concept": "Atomic JDBC transactions and resource cleanup",
+      "limitation": "Rollback here catches SQLException. It is not evidence that every runtime failure or concurrent checkout scenario has been tested.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java"
+      ]
+    },
+    {
+      "title": "Validate before recording a refund",
+      "path": "POSApp-main/src/SaleRepository.java",
+      "startLine": 59,
+      "endLine": 86,
+      "code": "                SaleRecord originalSale = findSaleById(connection, saleId);\n                if (originalSale == null)\n                {\n                    throw new SQLException(\"Sale not found.\");\n                }\n                if (!\"COMPLETED\".equals(originalSale.getStatus()))\n                {\n                    throw new SQLException(\"Only completed sales can be refunded.\");\n                }\n\n                List<SaleItemRecord> originalItems = findSaleItems(connection, saleId);\n                int refundSaleId = insertSale(\n                    connection,\n                    new CartTotals(originalSale.getSubtotal().negate(), originalSale.getTax().negate(), originalSale.getTotal().negate()),\n                    originalSale.getPaymentMethod(),\n                    originalSale.getCashAmount() == null ? BigDecimal.ZERO : originalSale.getCashAmount().negate(),\n                    originalSale.getChangeAmount() == null ? BigDecimal.ZERO : originalSale.getChangeAmount().negate(),\n                    \"REFUND\",\n                    originalSale.getId()\n                );\n                insertRefundSaleItems(connection, refundSaleId, originalItems);\n                markSaleAsRefunded(connection, saleId);\n                restoreStock(connection, originalItems);\n                connection.commit();\n            }\n            catch (SQLException ex)\n            {\n                connection.rollback();",
+      "language": "java",
+      "problem": "A refund must reference an existing completed sale and reverse connected records.",
+      "explanation": "The original sale is checked before negative refund totals/items are inserted. The original is then marked refunded and stock restored before commit. The surrounding catch rolls back SQL exceptions.",
+      "concept": "Business invariants and compensating records",
+      "limitation": "No external payment API is called. Stock restoration looks up products by name, which deserves a stable-ID improvement.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java"
+      ]
+    },
+    {
+      "title": "Bind values to a prepared statement",
+      "path": "POSApp-main/src/SaleRepository.java",
+      "startLine": 287,
+      "endLine": 305,
+      "code": "                \"INSERT INTO sale_items(sale_id, product_name, unit_price, quantity, line_total) VALUES (?, ?, ?, ?, ?)\"\n            )\n        )\n        {\n            for (CartItem item : cartItems)\n            {\n                statement.setInt(1, saleId);\n                statement.setString(2, item.getProduct().getName());\n                statement.setBigDecimal(3, item.getProduct().getUnitPrice());\n                statement.setInt(4, item.getQuantity());\n                statement.setBigDecimal(5, item.getLineTotal());\n                statement.addBatch();\n            }\n\n            statement.executeBatch();\n        }\n    }\n\n    private void insertRefundSaleItems(Connection connection, int refundSaleId, List<SaleItemRecord> originalItems) throws SQLException",
+      "language": "java",
+      "problem": "Product names and monetary values must be supplied as data, not concatenated into SQL instructions.",
+      "explanation": "The SQL uses placeholders; typed setter calls bind each item’s values and the sale ID. addBatch queues rows and executeBatch writes them within the surrounding connection.",
+      "concept": "Parameterized SQL and batching",
+      "limitation": "Prepared statements protect this value-binding boundary; they do not authorize the caller or validate every business rule.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java"
+      ]
+    },
+    {
+      "title": "Compose a cart from products",
+      "path": "POSApp-main/src/CartItem.java",
+      "startLine": 5,
+      "endLine": 27,
+      "code": "    private final Product product;\n    private int quantity;\n\n    public CartItem(Product product)\n    {\n        this.product = product;\n        this.quantity = 1;\n    }\n\n    public Product getProduct()\n    {\n        return product;\n    }\n\n    public int getQuantity()\n    {\n        return quantity;\n    }\n\n    public void incrementQuantity()\n    {\n        quantity++;\n    }",
+      "language": "java",
+      "problem": "Keep a product and its cart quantity together without mixing them into UI controls.",
+      "explanation": "CartItem holds a Product and privately owns quantity, exposing methods for reading and incrementing it. CartService owns a list of these objects and CartTotals carries the resulting amounts.",
+      "concept": "Encapsulation and object composition",
+      "limitation": "The shown design demonstrates composition. It does not establish a meaningful inheritance hierarchy.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/CartItem.java"
+      ]
+    },
+    {
+      "title": "Calculate decimal totals in Java",
+      "path": "POSApp-main/src/CartService.java",
+      "startLine": 63,
+      "endLine": 78,
+      "code": "    public CartTotals calculateTotals()\n    {\n        BigDecimal subtotal = BigDecimal.ZERO;\n\n        for (CartItem item : items)\n        {\n            subtotal = subtotal.add(item.getLineTotal());\n        }\n\n        subtotal = MoneyUtils.scale(subtotal);\n        BigDecimal tax = MoneyUtils.scale(subtotal.multiply(taxRatePercent).divide(BigDecimal.valueOf(100)));\n        BigDecimal total = MoneyUtils.scale(subtotal.add(tax));\n        return new CartTotals(subtotal, tax, total);\n    }\n}\n",
+      "language": "java",
+      "problem": "Subtotal, tax and total should follow one rounding rule.",
+      "explanation": "The service sums BigDecimal line totals, applies a constructor-supplied tax rate and uses MoneyUtils.scale, which rounds to two decimal places with HALF_UP.",
+      "concept": "Decimal arithmetic and a shared rounding policy",
+      "limitation": "SQLite DECIMAL columns do not guarantee fixed-decimal storage. Exact calculations in Java are only one part of the money pipeline.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/CartService.java"
+      ]
+    },
+    {
+      "title": "Configure every SQLite connection",
+      "path": "POSApp-main/src/DatabaseManager.java",
+      "startLine": 107,
+      "endLine": 115,
+      "code": "    private void configureConnection(Connection connection) throws SQLException\n    {\n        try (Statement statement = connection.createStatement())\n        {\n            statement.execute(\"PRAGMA foreign_keys = ON\");\n            statement.execute(\"PRAGMA busy_timeout = 5000\");\n        }\n    }\n",
+      "language": "java",
+      "problem": "Foreign-key enforcement and lock waiting need to be enabled for each JDBC connection.",
+      "explanation": "DatabaseManager calls this helper from getConnection. Initialization separately creates tables/indexes and sets WAL and synchronous NORMAL.",
+      "concept": "Embedded database configuration",
+      "limitation": "WAL improves local read/write behavior but does not turn SQLite into a multi-server database. Recovery and contention still need testing.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/DatabaseManager.java"
+      ]
+    },
+    {
+      "title": "Salt each password hash",
+      "path": "POSApp-main/src/PasswordUtils.java",
+      "startLine": 28,
+      "endLine": 39,
+      "code": "        byte[] salt = new byte[SALT_LENGTH];\n        new SecureRandom().nextBytes(salt);\n        byte[] hash = pbkdf2(password.toCharArray(), salt, ITERATIONS, KEY_LENGTH);\n        return PBKDF2_PREFIX\n            + ITERATIONS\n            + \"$\"\n            + Base64.getEncoder().encodeToString(salt)\n            + \"$\"\n            + Base64.getEncoder().encodeToString(hash);\n    }\n\n    public static boolean verifyPassword(String password, String storedPassword)",
+      "language": "java",
+      "problem": "Identical passwords should not produce identical stored records.",
+      "explanation": "A SecureRandom salt and PBKDF2-derived hash are encoded with the iteration count. The file uses PBKDF2WithHmacSHA256 and a timing-safe byte comparison for current records.",
+      "concept": "Salted password derivation",
+      "limitation": "Legacy plaintext/SHA-256 verification remains for migration. Temporary seeded accounts also need stronger provisioning.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/PasswordUtils.java"
+      ]
+    },
+    {
+      "title": "Upgrade a legacy record after authentication",
+      "path": "POSApp-main/src/UserRepository.java",
+      "startLine": 47,
+      "endLine": 56,
+      "code": "                    if (!PasswordUtils.verifyPassword(password, storedPassword))\n                    {\n                        return null;\n                    }\n\n                    if (PasswordUtils.isLegacyHash(storedPassword))\n                    {\n                        upgradePasswordHash(resultSet.getInt(\"id\"), PasswordUtils.hashPassword(password));\n                    }\n",
+      "language": "java",
+      "problem": "Old password formats need a migration path without retaining them indefinitely.",
+      "explanation": "The repository verifies the supplied password first. If the stored format is legacy, it derives a current hash and updates the record only after successful verification.",
+      "concept": "Incremental password migration",
+      "limitation": "Compatibility still permits weaker formats until accounts migrate. A deadline and removal plan are proposed improvements.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/UserRepository.java"
+      ]
+    },
+    {
+      "title": "Start the optional HTTP interface",
+      "path": "POSApp-main/src/PosApiServer.java",
+      "startLine": 66,
+      "endLine": 73,
+      "code": "    public void start() throws IOException\n    {\n        server = HttpServer.create(new InetSocketAddress(port), 0);\n        server.createContext(\"/api\", new ApiHandler());\n        server.createContext(\"/\", new StaticHandler());\n        server.setExecutor(Executors.newCachedThreadPool());\n        server.start();\n    }",
+      "language": "java",
+      "problem": "A browser interface needs routes, static assets and a running server.",
+      "explanation": "The embedded server registers API/static handlers and starts its executor. ModernPosLauncherMain selects a port, polls /api/health and opens the browser.",
+      "concept": "Embedded HTTP servers and lifecycle management",
+      "limitation": "new InetSocketAddress(port) binds a wildcard address. Local browser use does not imply loopback-only network exposure.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/PosApiServer.java"
+      ]
+    },
+    {
+      "title": "Give web sessions an idle timeout",
+      "path": "POSApp-main/src/WebSessionManager.java",
+      "startLine": 26,
+      "endLine": 41,
+      "code": "        SessionRecord record = sessions.get(token);\n        if (record == null)\n        {\n            return null;\n        }\n\n        if (Duration.between(record.lastActivityAt, Instant.now()).compareTo(SESSION_TIMEOUT) > 0)\n        {\n            sessions.remove(token);\n            return null;\n        }\n\n        record.lastActivityAt = Instant.now();\n        return record.user;\n    }\n",
+      "language": "java",
+      "problem": "A browser session should not remain active indefinitely without use.",
+      "explanation": "Sessions live in an in-memory concurrent map. Lookup removes an expired record; successful lookup refreshes last activity. The configured timeout is 30 minutes.",
+      "concept": "Session lifecycle and idle expiration",
+      "limitation": "Sessions disappear on process restart. This is not distributed session storage, and timeout alone is not complete network security.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/src/WebSessionManager.java"
+      ]
+    },
+    {
+      "title": "Build a fat JAR before packaging",
+      "path": "POSApp-main/build-installer-msi.bat",
+      "startLine": 123,
+      "endLine": 131,
+      "code": "echo [4/4] Building fat JAR...\njar --create --file \"%DIST_DIR%\\%MAIN_JAR%\" --manifest \"%BUILD_DIR%\\installer-manifest.mf\" -C \"%CLASSES_DIR%\" .\nif errorlevel 1 (\n  echo [ERROR] Failed to create application JAR.\n  pause\n  exit /b 1\n)\n\necho Creating MSI installer...",
+      "language": "batch",
+      "problem": "Windows users need a packaged application rather than a collection of source files.",
+      "explanation": "Earlier commands compile with javac and include UI/SQLite assets. This stage creates the application JAR; jpackage then uses it to produce an MSI with WiX tooling.",
+      "concept": "Desktop distribution and build pipelines",
+      "limitation": "This batch script bypasses Ant even though the NetBeans project uses Ant. Its presence does not establish a passing installer build.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "POSApp-main/build-installer-msi.bat"
+      ]
+    }
+  ],
+  "technicalDecisions": [
+    {
+      "title": "Use an embedded database for a local application",
+      "requirement": "Keep the installed POS usable without a database server or internet access.",
+      "approach": "Store SQLite under local application data and obtain configured JDBC connections.",
+      "fit": "The executable can initialize and use its own file-based database.",
+      "advantages": "Simple local deployment and offline persistence.",
+      "tradeoffs": "Concurrent writes and larger multi-terminal deployments need a deliberate design; local files require backup and recovery.",
+      "alternatives": "A server database such as PostgreSQL could centralize multi-terminal records with a service API.",
+      "sources": [
+        "POSApp-main/src/DatabaseManager.java"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Share repositories, keep UI paths explicit",
+      "requirement": "Support both Swing and an optional browser interface.",
+      "approach": "Both paths call repository classes, while browser totals are implemented in PosApiServer and Swing uses CartService.",
+      "fit": "The data write transaction stays in SaleRepository.",
+      "advantages": "One transaction implementation serves both entry paths.",
+      "tradeoffs": "Duplicated cart/tax logic can drift between interfaces.",
+      "alternatives": "Extract a shared checkout service and verify both interfaces against the same behavior.",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java",
+        "POSApp-main/src/CartService.java",
+        "POSApp-main/src/PosApiServer.java",
+        "POSApp-main/src/JavaPOS.java"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Retain legacy passwords during migration",
+      "requirement": "Allow existing local accounts to authenticate while strengthening stored records.",
+      "approach": "Verify legacy records and rewrite them using salted PBKDF2 after a successful login.",
+      "fit": "Migration can occur when the user supplies their password.",
+      "advantages": "Accounts can move incrementally to the current hash format.",
+      "tradeoffs": "Plaintext/SHA-256 compatibility remains a risk until removed; default account setup needs improvement.",
+      "alternatives": "Force password resets or implement a time-bounded migration with unique first-run setup.",
+      "sources": [
+        "POSApp-main/src/PasswordUtils.java",
+        "POSApp-main/src/UserRepository.java"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Two build entry points serve different workflows",
+      "requirement": "Support NetBeans development and Windows installer creation.",
+      "approach": "The project imports Ant build-impl.xml; the MSI batch script directly invokes javac, jar and jpackage.",
+      "fit": "The Windows CI job runs the packaging script on JDK21.",
+      "advantages": "The script packages UI assets, SQLite classes and a Windows installer.",
+      "tradeoffs": "Multiple build paths and tracked generated artifacts complicate reproducibility. No Windows build was run here.",
+      "alternatives": "Consolidate build inputs and make CI produce versioned, reproducible artifacts.",
+      "sources": [
+        "POSApp-main/build.xml",
+        "POSApp-main/build-installer-msi.bat",
+        ".github/workflows/build-msi.yml"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "engineeringChallenges": [
+    {
+      "title": "Keep inventory consistent with a recorded sale",
+      "problem": "Stock reservation, sales and line items can diverge if committed independently.",
+      "investigation": "Source review follows saveSale into stock, header and item helpers and checks they share the supplied Connection.",
+      "solution": "Disable auto-commit, perform related writes, commit at the end and roll back SQL exceptions.",
+      "verification": "Transaction boundaries are verified in source. SQLite failure injection and concurrency tests are future work.",
+      "lesson": "The connection boundary is central to explaining why these writes commit together.",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Reverse a sale without deleting its history",
+      "problem": "Refunding should leave an original record and explain inventory restoration.",
+      "investigation": "Source review follows refundSale, negative item insertion, status update and product restoration.",
+      "solution": "Record a linked negative sale, mark the original refunded and restore stock in the transaction.",
+      "verification": "The code checks COMPLETED and has an SQL rollback path; no claim is made that all refund races are prevented.",
+      "lesson": "A reversal record explains what changed while retaining the original sale.",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "testing": [
+    {
+      "title": "Transaction safeguards are implemented",
+      "text": "Checkout and refund catch SQLExceptions, roll back and close connections. Stock checks occur before sale insertion. These safeguards are source-reviewed; they are not a passing integration-test claim.",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Automated test gap",
+      "text": "No dedicated automated Java unit/integration test files were found in the inspected repository tree. NetBeans’ generated test targets do not by themselves establish coverage.",
+      "sources": [
+        "POSApp-main/build.xml"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Installer verification boundary",
+      "text": "A Windows/JDK21 GitHub Actions workflow calls the MSI batch script and uploads artifacts. This task did not run Windows packaging or assert a successful workflow.",
+      "sources": [
+        ".github/workflows/build-msi.yml",
+        "POSApp-main/build-installer-msi.bat"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "security": [
+    {
+      "title": "Password hashing with a migration limit",
+      "text": "Current records use salted PBKDF2. Successful legacy verification triggers an upgrade; legacy acceptance and seeded temporary accounts remain areas to improve.",
+      "sources": [
+        "POSApp-main/src/PasswordUtils.java",
+        "POSApp-main/src/UserRepository.java"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Prepared SQL is a concrete boundary",
+      "text": "Sale inserts and updates bind values with PreparedStatement. This separates SQL structure from those parameter values.",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Optional browser access needs network review",
+      "text": "The HTTP server binds a wildcard address and uses X-Session-Token sessions held in memory with an idle timeout. The browser keeps its token in localStorage. TLS, binding policy and session lifecycle need review before network deployment.",
+      "sources": [
+        "POSApp-main/src/PosApiServer.java",
+        "POSApp-main/src/WebSessionManager.java",
+        "POSApp-main/modern-ui/app.js"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "developmentHistory": [
+    {
+      "date": "2026-06-24",
+      "commit": "e48b2920df0384a448db9775887e1a97ea1f2d58",
+      "title": "Enhance user management and UI features; update build scripts and README",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-06-24",
+      "commit": "732349da3cec224558b23e068215acb56984707b",
+      "title": "Update JavaPOS class files and JAR with recent changes",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-06-24",
+      "commit": "bdd8a4aa031169480961429747b6aeaf5f098991",
+      "title": "Create main.yml",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-06-24",
+      "commit": "8131eb05ab1a31e22cfeea1716ebaa9544205374",
+      "title": "Create build-msi.yml",
+      "status": "verified-implementation",
+      "sources": []
+    }
+  ],
+  "lessonsLearned": [],
+  "futureImprovements": [
+    {
+      "title": "Test failures and concurrency with SQLite",
+      "text": "Add checkout/refund rollback tests, stock contention cases and duplicate-refund attempts against a temporary database.",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java",
+        "POSApp-main/src/DatabaseManager.java"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Persist money with an explicit exact representation",
+      "text": "Evaluate integer minor units or a deliberately tested decimal serialization strategy; verify round-trips and report totals.",
+      "sources": [
+        "POSApp-main/src/DatabaseManager.java",
+        "POSApp-main/src/CartService.java"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Unify checkout rules and stable product identity",
+      "text": "Share calculation/validation behavior across the two interfaces and replace name-based refund product lookup with a stable product reference.",
+      "sources": [
+        "POSApp-main/src/SaleRepository.java",
+        "POSApp-main/src/CartService.java",
+        "POSApp-main/src/PosApiServer.java"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Strengthen first-run and network setup",
+      "text": "Remove legacy verification after migration; use unique account activation, explicit binding, TLS for network access and stronger session lifecycle controls.",
+      "sources": [
+        "POSApp-main/src/PasswordUtils.java",
+        "POSApp-main/src/UserRepository.java",
+        "POSApp-main/src/PosApiServer.java"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Make one reproducible packaging path",
+      "text": "Reduce generated/bundled build artifacts and test versioned installer outputs in Windows CI.",
+      "sources": [
+        "POSApp-main/build.xml",
+        "POSApp-main/build-installer-msi.bat",
+        ".github/workflows/build-msi.yml"
+      ],
+      "status": "proposed-improvement"
+    }
+  ],
+  "status": "verified-implementation",
+  "sources": [
+    "POSApp-main/src/SaleRepository.java",
+    "POSApp-main/src/CartService.java",
+    "POSApp-main/src/CartItem.java",
+    "POSApp-main/src/Product.java",
+    "POSApp-main/src/CartTotals.java",
+    "POSApp-main/src/MoneyUtils.java",
+    "POSApp-main/src/DatabaseManager.java",
+    "POSApp-main/src/PasswordUtils.java",
+    "POSApp-main/src/UserRepository.java",
+    "POSApp-main/src/ModernPosLauncherMain.java",
+    "POSApp-main/src/PosApiServer.java",
+    "POSApp-main/src/WebSessionManager.java",
+    "POSApp-main/src/JavaPOS.java",
+    "POSApp-main/modern-ui/app.js",
+    "POSApp-main/build.xml",
+    "POSApp-main/build-installer-msi.bat",
+    ".github/workflows/build-msi.yml"
+  ],
+  "documentationReferences": [
+    {
+      "title": "SQLite: datatype and column-affinity behavior",
+      "url": "https://sqlite.org/datatype3.html#affinity_name_examples",
+      "status": "retrospective-explanation",
+      "sources": [
+        "POSApp-main/src/DatabaseManager.java"
+      ]
+    }
+  ]
+}
