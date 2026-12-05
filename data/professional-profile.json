@@ -225,12 +225,13 @@
       "summary": "Built an offline-capable Java sales and inventory application with a Swing interface and local SQLite storage.",
       "problem": "Process sales and maintain stock records without depending on an internet connection.",
       "impact": "Separated cart calculations, receipt generation and JDBC repositories. Sales and refunds update transactions and stock together using database commits and rollbacks.",
-      "lesson": "Uses BigDecimal for monetary values and a local SQLite database; packaged as a Windows MSI installer for desktop delivery.",
+      "lesson": "Uses BigDecimal for monetary calculations and local SQLite persistence. SQLite numeric storage still needs round-trip precision checks. Ant/NetBeans project configuration and a separate Windows MSI packaging script support desktop delivery.",
       "stack": [
         "Java",
         "Swing",
         "JDBC",
         "SQLite",
+        "Apache Ant",
         "MSI"
       ],
       "cvStack": [
@@ -253,7 +254,7 @@
       "number": "04",
       "name": "Clinical Reasoning Assistant",
       "label": "AI-assisted documentation project",
-      "summary": "Built a TypeScript application that organises anonymised consultation notes into structured outputs and editable documents for clinician review.",
+      "summary": "Built an assistive TypeScript software prototype that turns synthetic consultation notes into structured outputs and editable documents for human review.",
       "problem": "Turn free-text notes into a consistent review and documentation workflow.",
       "impact": "Implemented a Clerk-authenticated Next.js API route with input validation, OpenAI API communication and configured Ollama or rule-based fallbacks. Typed results support editable notes and referral letters.",
       "lesson": "Saved cases use per-user browser storage. Outputs require clinician review; this project does not establish medical accuracy or clinical validation.",

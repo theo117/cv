@@ -1551,3 +1551,10 @@ footer .text-link {
   .project-viewer-content .project { display: grid; grid-template-columns: 1fr; gap: 28px; }
 }
 @media print { .project-viewer { display: none; } }
+
+/* Both the orbit viewer and the static project list offer a direct reading path. */
+.project-links .project-engineering-link {
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent);
+  padding-block: 8px;
+}

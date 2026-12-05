@@ -72,10 +72,60 @@ Validation requires Poppler's `pdfinfo` and `pdftotext`. It checks two tagged A4
 pages, complete content on the intended pages, contact consistency, 16 clickable
 links per PDF, referee privacy and footer clearance. Render the PDFs and inspect
 each page after changing content; automated text extraction alone cannot establish
-that a document is visually correct. No application test suite is configured.
+that a document is visually correct. The portfolio evidence tests run with `npm test`. They validate content provenance and publication boundaries; they do not run the four source applications.
 
 The original developer PDF is preserved in `archive/original-cvs/`, outside the
 public export because it contains referee contact details. The original
 `cv-junior-developer.html`, legacy generator, `print-cv.html`, support CV source
 and Systems Development PDF are retained for reference. They do not generate the
 current downloads. See `CV_IMPROVEMENT_REPORT.md` for evidence and validation.
+
+
+## Engineering case studies
+
+The homepage retains the original hero, motion, orbit viewer, media and product
+summaries. Both project presentations link to `/engineering/` reading routes:
+`tradeflow`, `churchflow`, `java-pos` and `clinical-reasoning-assistant`.
+The static export uses directory indexes (`trailingSlash: true`) so these pages
+work on basic static hosting. Existing route names and homepage anchors remain.
+
+- Structured evidence: `data/engineering/*.json`, typed and guarded in
+  `data/engineering.ts`. Every public technical section has a classification and
+  commit-pinned source references. Draft/unverified/personal claims fail the build.
+- Reusable rendering: `components/engineering/`; restrained reading styles:
+  `app/engineering/engineering.css`. Diagrams include SVG descriptions and native
+  expandable component explanations; these explanations also work on mobile.
+- Code snippets are exact excerpts with source lines, language, purpose,
+  explanation, concept and limitations. Syntax coloring is rendered on the server
+  with escaped React text. No syntax service or client highlighting dependency.
+- Source repository commits are immutable inspection baselines. Updating a study
+  requires inspecting the new revision, replacing the relevant snippets/line
+  ranges and reassessing claims. Do not just replace the commit SHA.
+- No application CI/deployment success or passing test counts are implied by
+  source review. No medical accuracy, compliance or guaranteed anonymisation is
+  claimed for the clinical prototype.
+
+```bash
+npm run engineering:validate
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+When temporary inspected source snapshots are available, also compare every
+excerpt byte-for-byte (after line-ending normalization):
+
+```bash
+node scripts/validate-engineering.mjs --sources /path/to/inspection-root
+```
+
+The snapshot root contains one directory per source repository name. Fetch only
+needed source/configuration files at the inspected commit; never copy secrets.
+
+Private study guides live in `docs/interview-prep/`. Evidence and implementation
+reports live in `docs/`, and the private security checklist is
+`docs/private/SECURITY_REVIEW.md`. None is imported by the app or included in
+`out/`; they are **not access-controlled** if this Git repository is published.
+Keep the repository private if confidentiality is needed. Learning reflections
+remain drafts for author confirmation and are not rendered publicly.

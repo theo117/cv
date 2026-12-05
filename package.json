@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit --incremental false",
     "cv:generate": "node scripts/generate-targeted-cvs.mjs",
-    "cv:validate": "node scripts/validate-cvs.mjs"
+    "cv:validate": "node scripts/validate-cvs.mjs",
+    "engineering:validate": "node scripts/validate-engineering.mjs",
+    "test": "node --test tests/engineering-content.test.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.23.12",

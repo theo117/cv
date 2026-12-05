@@ -1,4 +1,5 @@
 import profile from "@/data/professional-profile.json";
+import { projectEngineeringPaths } from "@/data/project-engineering-links";
 import ProjectVideo from "./project-video";
 import ProjectOrbit from "./project-orbit";
 import IceScene from "./ice-scene";
@@ -61,6 +62,9 @@ function ProjectDetails({ project, index, viewer = false }: { project: (typeof p
           ))}
         </ul>
         <div className="project-links">
+          <a className="project-engineering-link" href={projectEngineeringPaths[project.id]}>
+            Explore the engineering <ArrowUpRight size={16} />
+          </a>
           <a href={project.href} target="_blank" rel="noreferrer">
             GitHub <ArrowUpRight size={16} />
           </a>

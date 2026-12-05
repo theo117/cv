@@ -1,0 +1,580 @@
+{
+  "projectId": "clinical-reasoning-assistant",
+  "repository": "clinical-reasoning-assistant",
+  "title": "Clinical Reasoning Assistant",
+  "identity": "AI integration & resilient provider selection",
+  "engineeringSummary": "An assistive software prototype validates input before trying configured providers in order, with a built-in rule fallback and explicit provider metadata.",
+  "inspectedCommit": "f27cd2c2961932423e442ecfb4b2a4b9c70dc1b4",
+  "inspectedAt": "2026-12-05",
+  "verificationStatus": "source-reviewed",
+  "sourceReferences": [
+    {
+      "id": "app/api/analyze-case/route.ts",
+      "path": "app/api/analyze-case/route.ts"
+    },
+    {
+      "id": "lib/openai.ts",
+      "path": "lib/openai.ts"
+    },
+    {
+      "id": "lib/caseInput.ts",
+      "path": "lib/caseInput.ts"
+    },
+    {
+      "id": "lib/piiGuard.ts",
+      "path": "lib/piiGuard.ts"
+    },
+    {
+      "id": "lib/clinicalEngine.ts",
+      "path": "lib/clinicalEngine.ts"
+    },
+    {
+      "id": "lib/caseStorage.ts",
+      "path": "lib/caseStorage.ts"
+    },
+    {
+      "id": "lib/ollama.ts",
+      "path": "lib/ollama.ts"
+    },
+    {
+      "id": "proxy.ts",
+      "path": "proxy.ts"
+    },
+    {
+      "id": "package.json",
+      "path": "package.json"
+    }
+  ],
+  "architecture": [
+    {
+      "title": "Conditional provider selection",
+      "description": "A successful provider returns immediately. An unavailable or failed provider leads to the next branch; the diagram does not imply all providers analyze every request.",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "React / Next.js UI",
+          "detail": "The interface submits case notes to the authenticated analysis route.",
+          "x": 0,
+          "y": 0,
+          "sources": [
+            "app/api/analyze-case/route.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "auth",
+          "label": "Clerk authentication",
+          "detail": "The route checks userId and returns 401 before processing anonymous requests.",
+          "x": 1,
+          "y": 0,
+          "sources": [
+            "app/api/analyze-case/route.ts",
+            "proxy.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "validation",
+          "label": "Validation + screening",
+          "detail": "Normalize and bound notes, summary and follow-up; reject possible identifiers before provider selection.",
+          "x": 2,
+          "y": 0,
+          "sources": [
+            "lib/caseInput.ts",
+            "lib/piiGuard.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "openai",
+          "label": "OpenAI if configured",
+          "detail": "Try server-side Responses API with a structured-output request and timeout. A success returns provider=openai.",
+          "x": 2,
+          "y": 1,
+          "sources": [
+            "app/api/analyze-case/route.ts",
+            "lib/openai.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "ollama",
+          "label": "Ollama if configured",
+          "detail": "Reached only when OpenAI is unavailable or fails. Success returns provider=ollama.",
+          "x": 1,
+          "y": 1,
+          "sources": [
+            "app/api/analyze-case/route.ts",
+            "lib/ollama.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "rules",
+          "label": "Built-in rules",
+          "detail": "Used only after configured providers are unavailable or fail. It returns a different, rule-based analysis.",
+          "x": 0,
+          "y": 1,
+          "sources": [
+            "app/api/analyze-case/route.ts",
+            "lib/clinicalEngine.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "result",
+          "label": "Analysis response",
+          "detail": "Return structured data plus provider and model. Human review is still necessary.",
+          "x": 1,
+          "y": 2,
+          "sources": [
+            "app/api/analyze-case/route.ts"
+          ],
+          "status": "verified-implementation"
+        }
+      ],
+      "edges": [
+        {
+          "source": "ui",
+          "target": "auth",
+          "label": ""
+        },
+        {
+          "source": "auth",
+          "target": "validation",
+          "label": ""
+        },
+        {
+          "source": "validation",
+          "target": "openai",
+          "label": "valid input"
+        },
+        {
+          "source": "openai",
+          "target": "ollama",
+          "label": "absent / failure"
+        },
+        {
+          "source": "ollama",
+          "target": "rules",
+          "label": "absent / failure"
+        },
+        {
+          "source": "openai",
+          "target": "result",
+          "label": "success"
+        },
+        {
+          "source": "ollama",
+          "target": "result",
+          "label": "success"
+        },
+        {
+          "source": "rules",
+          "target": "result",
+          "label": "rule output"
+        }
+      ],
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/openai.ts",
+        "lib/caseInput.ts",
+        "lib/piiGuard.ts",
+        "lib/ollama.ts",
+        "lib/clinicalEngine.ts"
+      ],
+      "status": "verified-implementation",
+      "height": 600
+    }
+  ],
+  "workflows": [
+    {
+      "title": "Analyze synthetic notes",
+      "steps": [
+        {
+          "title": "Check identity and request format",
+          "text": "Clerk userId is required. Malformed JSON returns 400; an anonymous caller receives 401."
+        },
+        {
+          "title": "Normalize and validate",
+          "text": "Trim text, require notes/summary/follow-up content and bound their lengths. Truncate referral specialty to 80 characters."
+        },
+        {
+          "title": "Screen for possible identifiers",
+          "text": "Regex rules inspect the combined notes, summary and follow-up. Matches stop the request with 400. Referral specialty is outside this combined scan."
+        },
+        {
+          "title": "Try configured providers in order",
+          "text": "If OpenAI is configured, call it and return on success. On failure or absence, try configured Ollama; its failure or absence leads to rules."
+        },
+        {
+          "title": "Return provenance with results",
+          "text": "Every success includes provider and model metadata. Rule output is an alternative, not a claim of equivalent AI or medical quality."
+        },
+        {
+          "title": "Keep review and storage limits visible",
+          "text": "Any saved cases use user-namespaced browser localStorage. It is not an encrypted clinical-record system and should contain synthetic demonstration data only."
+        }
+      ],
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/caseInput.ts",
+        "lib/piiGuard.ts",
+        "lib/openai.ts",
+        "lib/ollama.ts",
+        "lib/clinicalEngine.ts",
+        "lib/caseStorage.ts"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "codeExamples": [
+    {
+      "title": "Authenticate before reading the case",
+      "path": "app/api/analyze-case/route.ts",
+      "startLine": 15,
+      "endLine": 35,
+      "code": "export async function POST(req: Request) {\n  const { userId } = await auth();\n\n  if (!userId) {\n    return NextResponse.json(\n      { ok: false, error: \"Unauthorized\" },\n      { status: 401 }\n    );\n  }\n\n  let body: AnalyzeBody;\n\n  try {\n    body = (await req.json()) as AnalyzeBody;\n  } catch {\n    return NextResponse.json(\n      { ok: false, error: \"Invalid JSON payload.\" },\n      { status: 400 }\n    );\n  }\n",
+      "language": "typescript",
+      "problem": "An analysis endpoint should not accept anonymous case submissions.",
+      "explanation": "The server reads Clerk identity and returns 401 when no userId exists. It separately catches malformed JSON before input validation or provider calls.",
+      "concept": "Server-side authentication and request parsing",
+      "limitation": "Protected page middleware is not a substitute for this API identity check.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "app/api/analyze-case/route.ts"
+      ]
+    },
+    {
+      "title": "Return on the first successful provider",
+      "path": "app/api/analyze-case/route.ts",
+      "startLine": 51,
+      "endLine": 73,
+      "code": "  if (isOpenAIEnabled()) {\n    try {\n      const openAIResult = await analyzeWithOpenAI({\n        notes,\n        summary,\n        followUp,\n        referralSpecialty,\n        safetyIdentifier: userId,\n      });\n\n      return NextResponse.json({\n        ok: true,\n        analysis: openAIResult.analysis,\n        provider: \"openai\",\n        model: openAIResult.model,\n      });\n    } catch (error) {\n      console.error(\"OpenAI analysis failed, trying configured fallbacks.\", error);\n    }\n  }\n\n  if (isOllamaEnabled()) {\n    try {",
+      "language": "typescript",
+      "problem": "A provider can be unavailable, misconfigured or fail during a request.",
+      "explanation": "OpenAI is attempted only when configured. A successful response returns immediately with provenance. A caught failure continues to the later Ollama branch, then rules.",
+      "concept": "Ordered fallback and graceful degradation",
+      "limitation": "A fallback can produce materially different output. Availability does not prove correctness or clinical safety.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "app/api/analyze-case/route.ts"
+      ]
+    },
+    {
+      "title": "Bound the external request duration",
+      "path": "lib/openai.ts",
+      "startLine": 63,
+      "endLine": 81,
+      "code": "  const controller = new AbortController();\n  const timeout = setTimeout(\n    () => controller.abort(),\n    Number(process.env.OPENAI_TIMEOUT_MS ?? \"90000\")\n  );\n\n  try {\n    const response = await fetch(OPENAI_URL, {\n      method: \"POST\",\n      headers: {\n        Authorization: `Bearer ${apiKey}`,\n        \"Content-Type\": \"application/json\",\n      },\n      signal: controller.signal,\n      body: JSON.stringify({\n        model,\n        store: false,\n        safety_identifier: input.safetyIdentifier,\n        tools: [{ type: \"web_search\", search_context_size: \"low\" }],",
+      "language": "typescript",
+      "problem": "An external request should not occupy the handler indefinitely.",
+      "explanation": "AbortController supplies fetch’s cancellation signal. A configurable timeout aborts the request; the function’s finally block clears the timer. The key and model are read on the server.",
+      "concept": "Timeouts, cancellation and resource cleanup",
+      "limitation": "The configured timeout is per OpenAI call, not a complete end-to-end request deadline.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/openai.ts"
+      ]
+    },
+    {
+      "title": "Request a structured response",
+      "path": "lib/openai.ts",
+      "startLine": 85,
+      "endLine": 99,
+      "code": "          format: {\n            type: \"json_schema\",\n            name: \"clinical_reasoning_support\",\n            strict: true,\n            schema: {\n              type: \"object\",\n              additionalProperties: false,\n              properties: {\n                clinicalSummary: { type: \"string\" },\n                possibleConsiderations: {\n                  type: \"array\",\n                  items: { type: \"string\" },\n                },\n                differential: {\n                  type: \"array\",",
+      "language": "typescript",
+      "problem": "The application needs fields it can render rather than unstructured prose.",
+      "explanation": "The HTTP request declares a strict JSON Schema with typed properties. The response is parsed and normalized before returning analysis to the route.",
+      "concept": "Structured external API contracts",
+      "limitation": "A schema request and normalization do not establish complete application-side runtime validation or medical accuracy.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/openai.ts"
+      ]
+    },
+    {
+      "title": "Normalize unknown input safely",
+      "path": "lib/caseInput.ts",
+      "startLine": 26,
+      "endLine": 45,
+      "code": "function normalizeText(value: unknown): string {\n  return typeof value === \"string\" ? value.trim() : \"\";\n}\n\nexport function normalizeCaseInput(input: {\n  notes?: unknown;\n  summary?: unknown;\n  followUp?: unknown;\n  referralSpecialty?: unknown;\n}): CaseInput {\n  return {\n    notes: normalizeText(input.notes),\n    summary: normalizeText(input.summary),\n    followUp: normalizeText(input.followUp),\n    referralSpecialty: normalizeText(input.referralSpecialty).slice(0, 80),\n  };\n}\n\nexport function validateCaseInput(input: {\n  notes?: unknown;",
+      "language": "typescript",
+      "problem": "Request body values may be missing or have unexpected types.",
+      "explanation": "Only strings are trimmed into text; other values become empty. Normalization returns a consistent shape and truncates the referral specialty field. Later validation checks required content and length limits.",
+      "concept": "Input normalization and validation boundaries",
+      "limitation": "The later identifier scan excludes referralSpecialty. It should not be described as scanning every submitted field.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/caseInput.ts"
+      ]
+    },
+    {
+      "title": "Detect possible identifiers with patterns",
+      "path": "lib/piiGuard.ts",
+      "startLine": 41,
+      "endLine": 52,
+      "code": "  const matches: PhiMatch[] = [];\n\n  for (const rule of RULES) {\n    const hit = text.match(rule.regex);\n    if (hit?.[0]) {\n      matches.push({ label: rule.label, value: hit[0].slice(0, 80) });\n    }\n  }\n\n  return matches;\n}\n",
+      "language": "typescript",
+      "problem": "Common identifier patterns should be flagged before analysis.",
+      "explanation": "Each configured regex can add a labelled, shortened match. The caller rejects input when any matches are present. Rules include email, phone and ID-like patterns.",
+      "concept": "Heuristic screening and defensive input handling",
+      "limitation": "Regexes can miss identifiers and flag harmless text. They cannot guarantee anonymisation or establish legal compliance.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/piiGuard.ts"
+      ]
+    },
+    {
+      "title": "Namespace browser case storage",
+      "path": "lib/caseStorage.ts",
+      "startLine": 15,
+      "endLine": 30,
+      "code": "function storageKey(userId: string): string {\n  return `clinical-reasoning-cases:${userId}`;\n}\n\nexport function loadSavedCases(userId: string): SavedClinicalCase[] {\n  if (typeof window === \"undefined\") return [];\n\n  try {\n    const parsed = JSON.parse(localStorage.getItem(storageKey(userId)) ?? \"[]\");\n    return Array.isArray(parsed) ? (parsed as SavedClinicalCase[]) : [];\n  } catch {\n    return [];\n  }\n}\n\nexport function saveClinicalCase(userId: string, clinicalCase: SavedClinicalCase) {",
+      "language": "typescript",
+      "problem": "Saved demonstration cases should be grouped by the signed-in user in the browser.",
+      "explanation": "The storage key includes userId. Loading tolerates invalid JSON and requires an array; saving keeps up to 30 cases in this namespace.",
+      "concept": "Client persistence and namespacing",
+      "limitation": "A namespace is not access control or encryption. Same-origin scripts and shared device access remain risks.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/caseStorage.ts"
+      ]
+    },
+    {
+      "title": "Score matching built-in rules",
+      "path": "lib/clinicalEngine.ts",
+      "startLine": 348,
+      "endLine": 360,
+      "code": "function scoreRules(text: string): RuleSet[] {\n  return RULESETS\n    .map((rule) => ({\n      rule,\n      score: rule.matchers.reduce(\n        (count, matcher) => count + (matcher.test(text) ? 1 : 0),\n        0\n      ),\n    }))\n    .filter((entry) => entry.score > 0)\n    .sort((a, b) => b.score - a.score)\n    .map((entry) => entry.rule);\n}",
+      "language": "typescript",
+      "problem": "The prototype needs a deterministic path when configured providers are unavailable.",
+      "explanation": "The fallback scores predefined regex matches and sorts rules by score. analyzeClinicalNotes builds an output from these predefined signals.",
+      "concept": "Rule-based fallback and deterministic matching",
+      "limitation": "A matching rule set is narrower than a language model and is not evidence of diagnostic validity.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/clinicalEngine.ts"
+      ]
+    }
+  ],
+  "technicalDecisions": [
+    {
+      "title": "Select providers conditionally",
+      "requirement": "Keep the demonstration responsive to provider configuration and failures.",
+      "approach": "Try OpenAI, then configured Ollama, then the built-in rules; return immediately after success.",
+      "fit": "The API can return a result even with no external provider enabled.",
+      "advantages": "Provider and model fields let callers distinguish output provenance.",
+      "tradeoffs": "Different providers and rules have different capabilities; silent UI equivalence can mislead.",
+      "alternatives": "Fail closed for selected use cases or require explicit user approval for changing providers.",
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/ollama.ts",
+        "lib/clinicalEngine.ts"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Ask for structured output, then normalize",
+      "requirement": "Render a predictable set of editable document fields.",
+      "approach": "Send JSON Schema formatting to the OpenAI Responses endpoint, parse the returned text and normalize it.",
+      "fit": "Typed fields fit the interface’s response contract.",
+      "advantages": "The response carries summary, notes and other structured fields.",
+      "tradeoffs": "Normalization can hide malformed or missing output; TypeScript types do not validate external data.",
+      "alternatives": "Add runtime schema validation and reject or label incomplete responses.",
+      "sources": [
+        "lib/openai.ts",
+        "lib/ollama.ts"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Store demonstration cases in the browser",
+      "requirement": "Retain a small number of cases without adding a server-side case database.",
+      "approach": "Use user-namespaced localStorage and keep up to 30 cases.",
+      "fit": "Persistence works within the same browser profile.",
+      "advantages": "Simple local persistence and no additional application database.",
+      "tradeoffs": "No encryption, cross-device history or record-level server authorization is established.",
+      "alternatives": "Use memory-only drafts or a deliberately secured storage design after privacy requirements and evaluation.",
+      "sources": [
+        "lib/caseStorage.ts"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "engineeringChallenges": [
+    {
+      "title": "Handle external provider failure explicitly",
+      "problem": "Requests can fail even when a provider is configured.",
+      "investigation": "Source inspection follows the route’s provider guards, try/catch blocks and early returns.",
+      "solution": "Return success from the first working provider, otherwise continue to the next configured option and finally rules.",
+      "verification": "The branches are present in source. Automated failure-injection tests and output evaluations were not found in the inspected tree.",
+      "lesson": "Provider provenance is part of explaining a fallback result; successful transport does not establish correctness.",
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/openai.ts",
+        "lib/ollama.ts",
+        "lib/clinicalEngine.ts"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "testing": [
+    {
+      "title": "Validation and error paths exist",
+      "text": "The route returns distinct 401/400 responses for missing identity, invalid JSON and rejected input. The OpenAI adapter handles HTTP errors and clears its timeout.",
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/openai.ts",
+        "lib/caseInput.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Automated verification gap",
+      "text": "No test script or automated test files were found in the inspected repository tree. Provider fallback and malformed-output tests are proposed work, not existing passing checks.",
+      "sources": [
+        "package.json",
+        "app/api/analyze-case/route.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "No medical evaluation established",
+      "text": "The repository implementation alone does not establish medical validation, diagnostic accuracy or safe real-world clinical use.",
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/clinicalEngine.ts"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "security": [
+    {
+      "title": "Authenticated analysis boundary",
+      "text": "The analysis route checks Clerk userId before parsing input. Page middleware separately protects selected application pages.",
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "proxy.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Privacy-oriented screening has limits",
+      "text": "Regex matches stop the notes workflow, but cannot guarantee removal of identifying information. Referral specialty is not part of the combined scan.",
+      "sources": [
+        "lib/caseInput.ts",
+        "lib/piiGuard.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Browser persistence is limited",
+      "text": "Saved cases remain in localStorage and are grouped by userId. This is not an encrypted or access-controlled clinical database.",
+      "sources": [
+        "lib/caseStorage.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Server-side provider configuration",
+      "text": "The adapter reads API configuration on the server and requests store:false. This flag is not a claim about all provider retention, legal compliance or overall data security.",
+      "sources": [
+        "lib/openai.ts"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "developmentHistory": [
+    {
+      "date": "2026-07-30",
+      "commit": "81f3ca50f6bcc2603c99dc44d49e40cdc33e5e8c",
+      "title": "Implement secure sign-in flow with CSRF protection and improved error handling",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-07-30",
+      "commit": "b67b5130093ba1f2dd86a8235c76ad61e979b12a",
+      "title": "refactor: migrate authentication from NextAuth to Clerk",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-07-30",
+      "commit": "9fcb6c2cbb5240b539787a7d838fda92ed71be1d",
+      "title": "refactor: update README and remove pilot guide; enhance feedback and login pages",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-07-31",
+      "commit": "f27cd2c2961932423e442ecfb4b2a4b9c70dc1b4",
+      "title": "feat: add follow-up and referral specialty fields to case analysis",
+      "status": "verified-implementation",
+      "sources": []
+    }
+  ],
+  "lessonsLearned": [],
+  "futureImprovements": [
+    {
+      "title": "Test failure paths and output contracts",
+      "text": "Add provider mocks, validation boundary cases and runtime validation for malformed structured responses.",
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/openai.ts",
+        "lib/caseInput.ts"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Expose provider differences clearly",
+      "text": "Make fallback provenance clear in the interface and evaluate outputs with an appropriate human review process before considering real-world use.",
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/clinicalEngine.ts"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Reduce sensitive persistence and improve screening",
+      "text": "Prefer transient synthetic drafts, include referral specialty in screening and define stronger privacy controls before storing sensitive material.",
+      "sources": [
+        "lib/caseInput.ts",
+        "lib/piiGuard.ts",
+        "lib/caseStorage.ts"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Monitor provider failures safely",
+      "text": "Add privacy-conscious failure metrics and response evaluations without logging case text.",
+      "sources": [
+        "app/api/analyze-case/route.ts",
+        "lib/openai.ts"
+      ],
+      "status": "proposed-improvement"
+    }
+  ],
+  "notice": "Assistive software prototype for synthetic demonstration data. Outputs require human review. Medical accuracy, clinical validation, compliance and guaranteed anonymisation are not established.",
+  "status": "verified-implementation",
+  "sources": [
+    "app/api/analyze-case/route.ts",
+    "lib/openai.ts",
+    "lib/caseInput.ts",
+    "lib/piiGuard.ts",
+    "lib/clinicalEngine.ts",
+    "lib/caseStorage.ts",
+    "lib/ollama.ts",
+    "proxy.ts",
+    "package.json"
+  ]
+}

@@ -1,0 +1,797 @@
+{
+  "projectId": "tradeflow",
+  "repository": "TradeFlow_SA",
+  "title": "TradeFlow SA",
+  "identity": "Full-stack application engineering",
+  "engineeringSummary": "Business-scoped queries, transactional documents and durable submission receipts connect the interface to PostgreSQL.",
+  "inspectedCommit": "d2f8bb029d058194bdb681ebaf9d7bd29744a1b9",
+  "inspectedAt": "2026-12-05",
+  "verificationStatus": "source-reviewed",
+  "sourceReferences": [
+    {
+      "id": "app/dashboard/customers/actions.ts",
+      "path": "app/dashboard/customers/actions.ts"
+    },
+    {
+      "id": "app/dashboard/quotes/actions.ts",
+      "path": "app/dashboard/quotes/actions.ts"
+    },
+    {
+      "id": "lib/create-submission.ts",
+      "path": "lib/create-submission.ts"
+    },
+    {
+      "id": "lib/db/schema.ts",
+      "path": "lib/db/schema.ts"
+    },
+    {
+      "id": "auth.ts",
+      "path": "auth.ts"
+    },
+    {
+      "id": "lib/auth.ts",
+      "path": "lib/auth.ts"
+    },
+    {
+      "id": "lib/password.ts",
+      "path": "lib/password.ts"
+    },
+    {
+      "id": "lib/billing-access.ts",
+      "path": "lib/billing-access.ts"
+    },
+    {
+      "id": "lib/document-snapshots.ts",
+      "path": "lib/document-snapshots.ts"
+    },
+    {
+      "id": "lib/observability.ts",
+      "path": "lib/observability.ts"
+    },
+    {
+      "id": "Dockerfile",
+      "path": "Dockerfile"
+    },
+    {
+      "id": "compose.prod.yml",
+      "path": "compose.prod.yml"
+    },
+    {
+      "id": ".github/workflows/deploy.yml",
+      "path": ".github/workflows/deploy.yml"
+    },
+    {
+      "id": "backend/README.md",
+      "path": "backend/README.md"
+    },
+    {
+      "id": "tests/quote-financial-integration.test.ts",
+      "path": "tests/quote-financial-integration.test.ts"
+    },
+    {
+      "id": "tests/quote-money.test.ts",
+      "path": "tests/quote-money.test.ts"
+    },
+    {
+      "id": "tests/workflows.test.ts",
+      "path": "tests/workflows.test.ts"
+    },
+    {
+      "id": "tests/document-snapshots.test.ts",
+      "path": "tests/document-snapshots.test.ts"
+    },
+    {
+      "id": "lib/payfast.ts",
+      "path": "lib/payfast.ts"
+    },
+    {
+      "id": "lib/whatsapp.ts",
+      "path": "lib/whatsapp.ts"
+    },
+    {
+      "id": "lib/email-verification.ts",
+      "path": "lib/email-verification.ts"
+    },
+    {
+      "id": "auth.config.ts",
+      "path": "auth.config.ts"
+    },
+    {
+      "id": "app/api/quotes/[id]/pdf/route.ts",
+      "path": "app/api/quotes/[id]/pdf/route.ts"
+    },
+    {
+      "id": "app/api/payfast/checkout/route.ts",
+      "path": "app/api/payfast/checkout/route.ts"
+    },
+    {
+      "id": "app/api/payfast/notify/route.ts",
+      "path": "app/api/payfast/notify/route.ts"
+    },
+    {
+      "id": "components/quotes/quote-builder-form.tsx",
+      "path": "components/quotes/quote-builder-form.tsx"
+    }
+  ],
+  "architecture": [
+    {
+      "title": "The web application request path",
+      "description": "Next.js server code talks to PostgreSQL through Drizzle. The separate Spring module is outside this web request path.",
+      "nodes": [
+        {
+          "id": "browser",
+          "label": "React interface",
+          "detail": "The browser submits forms to Next.js Server Actions. PDF and integration endpoints use API routes.",
+          "x": 0,
+          "y": 0,
+          "sources": [
+            "app/dashboard/quotes/actions.ts",
+            "app/api/quotes/[id]/pdf/route.ts",
+            "components/quotes/quote-builder-form.tsx"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "next",
+          "label": "Next.js server",
+          "detail": "Server Actions handle document writes; API routes handle HTTP endpoints.",
+          "x": 1,
+          "y": 0,
+          "sources": [
+            "app/dashboard/quotes/actions.ts",
+            "app/api/quotes/[id]/pdf/route.ts",
+            "app/api/payfast/checkout/route.ts",
+            "app/api/payfast/notify/route.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "guards",
+          "label": "Identity & validation",
+          "detail": "Resolve a verified user and their business, check billing access and parse input with Zod.",
+          "x": 2,
+          "y": 0,
+          "sources": [
+            "lib/auth.ts",
+            "app/dashboard/quotes/actions.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "drizzle",
+          "label": "Drizzle transactions",
+          "detail": "createOnce supplies one transaction for document writes and a durable result receipt.",
+          "x": 2,
+          "y": 1,
+          "sources": [
+            "lib/create-submission.ts",
+            "app/dashboard/quotes/actions.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "postgres",
+          "label": "PostgreSQL",
+          "detail": "Foreign keys, numeric fields and submission identity constraints persist relational records.",
+          "x": 1,
+          "y": 1,
+          "sources": [
+            "lib/db/schema.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "integrations",
+          "label": "Configured integrations",
+          "detail": "PayFast billing helpers, WhatsApp Cloud delivery and Resend verification email are implemented as separate configured integrations. They are not invoked on every request, and current provider availability is unverified.",
+          "x": 0,
+          "y": 1,
+          "sources": [
+            "lib/payfast.ts",
+            "lib/whatsapp.ts",
+            "lib/email-verification.ts",
+            "app/api/payfast/checkout/route.ts",
+            "app/api/payfast/notify/route.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "spring",
+          "label": "Separate Spring API",
+          "detail": "The backend module describes a Java API. The inspected web compose file starts Next.js and a migration service, not this module.",
+          "x": 0,
+          "y": 2,
+          "sources": [
+            "backend/README.md",
+            "compose.prod.yml"
+          ],
+          "status": "verified-implementation"
+        }
+      ],
+      "edges": [
+        {
+          "source": "browser",
+          "target": "next",
+          "label": "submit"
+        },
+        {
+          "source": "next",
+          "target": "guards",
+          "label": "resolve / parse"
+        },
+        {
+          "source": "guards",
+          "target": "drizzle",
+          "label": "validated write"
+        },
+        {
+          "source": "drizzle",
+          "target": "postgres",
+          "label": "SQL"
+        },
+        {
+          "source": "next",
+          "target": "integrations",
+          "label": "specific operations"
+        }
+      ],
+      "sources": [
+        "app/dashboard/quotes/actions.ts",
+        "lib/create-submission.ts",
+        "lib/db/schema.ts",
+        "lib/auth.ts",
+        "compose.prod.yml",
+        "backend/README.md",
+        "lib/payfast.ts",
+        "lib/whatsapp.ts",
+        "lib/email-verification.ts",
+        "app/api/quotes/[id]/pdf/route.ts",
+        "app/api/payfast/checkout/route.ts",
+        "app/api/payfast/notify/route.ts",
+        "components/quotes/quote-builder-form.tsx"
+      ],
+      "status": "verified-implementation",
+      "height": 600
+    },
+    {
+      "title": "Relational document model",
+      "description": "Arrows run from the referenced parent to the child holding its foreign key. Each relationship is one-to-many unless labelled otherwise.",
+      "nodes": [
+        {
+          "id": "businesses",
+          "label": "businesses",
+          "detail": "Tenant anchor. Customer, service, quote and invoice rows reference a business.",
+          "x": 1,
+          "y": 0,
+          "sources": [
+            "lib/db/schema.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "customers",
+          "label": "customers",
+          "detail": "Customer ownership is checked in the action as well as referenced by documents.",
+          "x": 0,
+          "y": 1,
+          "sources": [
+            "lib/db/schema.ts",
+            "app/dashboard/quotes/actions.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "services",
+          "label": "services",
+          "detail": "Service prices are read on the server; document line items capture their price.",
+          "x": 2,
+          "y": 1,
+          "sources": [
+            "lib/db/schema.ts",
+            "app/dashboard/quotes/actions.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "quotes",
+          "label": "quotes",
+          "detail": "Each quote references a customer and business; a sent document can store a frozen snapshot.",
+          "x": 0,
+          "y": 2,
+          "sources": [
+            "lib/db/schema.ts",
+            "app/dashboard/quotes/actions.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "quote_items",
+          "label": "quote_items",
+          "detail": "Each item references one quote and one service. Deleting a quote cascades to its items.",
+          "x": 2,
+          "y": 2,
+          "sources": [
+            "lib/db/schema.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "invoices",
+          "label": "invoices",
+          "detail": "References a customer and business. quote_id is nullable and unique when set.",
+          "x": 0,
+          "y": 3,
+          "sources": [
+            "lib/db/schema.ts"
+          ],
+          "status": "verified-implementation"
+        },
+        {
+          "id": "invoice_items",
+          "label": "invoice_items",
+          "detail": "References an invoice; a nullable service reference can be cleared while the line description remains.",
+          "x": 2,
+          "y": 3,
+          "sources": [
+            "lib/db/schema.ts"
+          ],
+          "status": "verified-implementation"
+        }
+      ],
+      "edges": [
+        {
+          "source": "businesses",
+          "target": "customers",
+          "label": ""
+        },
+        {
+          "source": "businesses",
+          "target": "services",
+          "label": ""
+        },
+        {
+          "source": "businesses",
+          "target": "quotes",
+          "label": ""
+        },
+        {
+          "source": "businesses",
+          "target": "invoices",
+          "label": ""
+        },
+        {
+          "source": "customers",
+          "target": "quotes",
+          "label": ""
+        },
+        {
+          "source": "customers",
+          "target": "invoices",
+          "label": ""
+        },
+        {
+          "source": "quotes",
+          "target": "quote_items",
+          "label": ""
+        },
+        {
+          "source": "services",
+          "target": "quote_items",
+          "label": ""
+        },
+        {
+          "source": "quotes",
+          "target": "invoices",
+          "label": "0 or 1 invoice"
+        },
+        {
+          "source": "invoices",
+          "target": "invoice_items",
+          "label": ""
+        },
+        {
+          "source": "services",
+          "target": "invoice_items",
+          "label": "optional reference"
+        }
+      ],
+      "sources": [
+        "lib/db/schema.ts"
+      ],
+      "status": "verified-implementation",
+      "height": 780
+    }
+  ],
+  "workflows": [
+    {
+      "title": "Create a quote",
+      "steps": [
+        {
+          "title": "Resolve business access",
+          "text": "requirePaidBusiness resolves the authenticated user’s business and checks trial/subscription access. The form never chooses the tenant."
+        },
+        {
+          "title": "Parse and validate",
+          "text": "Parse line-item JSON, then validate customer ID, quantities, status and notes with quoteSchema."
+        },
+        {
+          "title": "Enter the submission transaction",
+          "text": "createOnce validates the submission UUID, obtains a tenant/operation/key advisory lock and checks for an existing receipt."
+        },
+        {
+          "title": "Check ownership and calculate",
+          "text": "Query the customer and every service within the business. Recalculate prices using stored service prices rather than trusting browser totals."
+        },
+        {
+          "title": "Persist the connected records",
+          "text": "Insert the draft quote and receive its generated ID. Use that ID for line items. A non-draft request freezes a snapshot and then updates status."
+        },
+        {
+          "title": "Commit, then return",
+          "text": "The quote, items and receipt commit together. Activity logging and cache revalidation follow; redirect to the document. Validation errors redirect to the form."
+        }
+      ],
+      "sources": [
+        "app/dashboard/quotes/actions.ts",
+        "lib/create-submission.ts",
+        "lib/auth.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Edit a customer",
+      "steps": [
+        {
+          "title": "Authenticate and validate",
+          "text": "Validate the customer ID, resolve business access, then parse the form."
+        },
+        {
+          "title": "Constrain the update",
+          "text": "The update WHERE clause requires both customers.businessId and customers.id to match. A known ID alone is insufficient."
+        },
+        {
+          "title": "Handle missing data",
+          "text": "An empty RETURNING result becomes a customer-not-found error; safe errors return to the edit form, while a success refreshes the list."
+        }
+      ],
+      "sources": [
+        "app/dashboard/customers/actions.ts",
+        "lib/auth.ts"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "codeExamples": [
+    {
+      "title": "A tenant check belongs in the query",
+      "path": "app/dashboard/customers/actions.ts",
+      "startLine": 107,
+      "endLine": 114,
+      "code": "      .where(\n        and(eq(customers.businessId, business.id), eq(customers.id, customerId))\n      )\n      .returning({ id: customers.id, name: customers.name });\n\n    if (!updatedCustomer) {\n      throw new Error(\"Customer not found\");\n    }",
+      "language": "typescript",
+      "problem": "An authenticated business must not update another business’s customer.",
+      "explanation": "The AND predicate requires both ownership and identity. RETURNING lets the action detect a missing or out-of-scope row without exposing which case occurred.",
+      "concept": "Authorization at the data-access boundary",
+      "limitation": "This excerpt follows the update payload. It verifies this action, not every query in the application.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "app/dashboard/customers/actions.ts"
+      ]
+    },
+    {
+      "title": "Create the quote and its line items",
+      "path": "app/dashboard/quotes/actions.ts",
+      "startLine": 66,
+      "endLine": 89,
+      "code": "      const [createdQuote] = await tx\n        .insert(quotes)\n        .values({\n          businessId: business.id,\n          customerId: payload.customerId,\n          status: \"draft\",\n          internalNotes: payload.notes || null,\n          total: sql`${calculated.total}`\n        })\n        .returning({ id: quotes.id, customerId: quotes.customerId, status: quotes.status });\n\n      await tx.insert(quoteItems).values(\n        calculated.items.map((item) => ({\n          quoteId: createdQuote.id,\n          serviceId: item.service_id,\n          quantity: item.quantity,\n          price: sql`${item.price}`,\n          subtotal: sql`${item.subtotal}`\n        }))\n      );\n\n      if (payload.status !== \"draft\") {\n        await freezeQuote(tx, business.id, createdQuote.id);\n        await tx.update(quotes).set({ status: payload.status })",
+      "language": "typescript",
+      "problem": "The document header and line items must reference the same generated quote ID.",
+      "explanation": "The insert returns the new quote ID. Every calculated item uses it. This callback runs inside createOnce’s database transaction after ownership checks and server-side calculation.",
+      "concept": "Foreign keys and transactional writes",
+      "limitation": "Activity logging occurs after the transaction; it is not atomic with the document write.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "app/dashboard/quotes/actions.ts"
+      ]
+    },
+    {
+      "title": "Remember a completed submission",
+      "path": "lib/create-submission.ts",
+      "startLine": 8,
+      "endLine": 20,
+      "code": "export async function createOnce<T>(businessId: string, operation: \"customer\" | \"service\" | \"quote\" | \"recurring\", key: unknown, create: (tx: Transaction) => Promise<T>) {\n  const submissionKey = z.string().uuid(\"Reload the form before submitting.\").parse(key);\n  return db.transaction(async (tx) => {\n    // Serializes only this tenant/operation/submission. The receipt survives lost responses.\n    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`${businessId}:${operation}:${submissionKey}`}, 0))`);\n    const [receipt] = await tx.select({ result: createSubmissions.result }).from(createSubmissions).where(and(\n      eq(createSubmissions.businessId, businessId), eq(createSubmissions.operation, operation), eq(createSubmissions.submissionKey, submissionKey)\n    ));\n    if (receipt) return { result: receipt.result as T, created: false };\n    const result = await create(tx);\n    await tx.insert(createSubmissions).values({ businessId, operation, submissionKey, result });\n    return { result, created: true };\n  });",
+      "language": "typescript",
+      "problem": "A retry after a lost response should not create a second quote.",
+      "explanation": "A UUID identifies the submission. A PostgreSQL transaction lock serializes matching tenant/operation/key requests; a stored receipt returns the original result. New records and the receipt commit together.",
+      "concept": "Idempotency and concurrency control",
+      "limitation": "The same key replays the first result even if the caller changes the payload. This is not global exactly-once execution.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/create-submission.ts"
+      ]
+    },
+    {
+      "title": "Freeze a document when it leaves draft",
+      "path": "app/dashboard/quotes/actions.ts",
+      "startLine": 87,
+      "endLine": 94,
+      "code": "      if (payload.status !== \"draft\") {\n        await freezeQuote(tx, business.id, createdQuote.id);\n        await tx.update(quotes).set({ status: payload.status })\n          .where(and(eq(quotes.businessId, business.id), eq(quotes.id, createdQuote.id)));\n      }\n      return { ...createdQuote, status: payload.status };\n    });\n",
+      "language": "typescript",
+      "problem": "Later profile or service edits should not rewrite an issued document.",
+      "explanation": "The action freezes document data using the transaction before advancing status. The snapshot implementation lives in lib/document-snapshots.ts.",
+      "concept": "Historical document snapshots",
+      "limitation": "The snapshot captures a particular document state; this is not a complete event-sourcing design.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "app/dashboard/quotes/actions.ts"
+      ]
+    },
+    {
+      "title": "Resolve verified user access",
+      "path": "lib/auth.ts",
+      "startLine": 15,
+      "endLine": 34,
+      "code": "export async function requireUser() {\n  const session = await auth();\n  const user = session?.user;\n\n  if (!user?.id) {\n    redirect(\"/login\");\n  }\n\n  const [storedUser] = await db\n    .select({ emailVerifiedAt: users.emailVerifiedAt })\n    .from(users)\n    .where(eq(users.id, user.id))\n    .limit(1);\n\n  if (!storedUser) {\n    logWarn(\"Orphaned user session rejected\", { userId: user.id });\n    redirect(\n      \"/login?error=Your%20session%20is%20no%20longer%20valid.%20Please%20log%20in%20again.\"\n    );\n  }",
+      "language": "typescript",
+      "problem": "Server-side writes need an authenticated user backed by a current database record.",
+      "explanation": "The helper reads the session, redirects anonymous callers and rejects sessions whose user no longer exists. The rest of the helper also requires email verification.",
+      "concept": "Authentication versus authorization",
+      "limitation": "Business ownership and billing are separate checks in requireBusiness and requirePaidBusiness.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/auth.ts"
+      ]
+    },
+    {
+      "title": "Password verification uses bcrypt",
+      "path": "lib/password.ts",
+      "startLine": 1,
+      "endLine": 11,
+      "code": "import { compare, hash } from \"bcryptjs\";\n\nconst PASSWORD_SALT_ROUNDS = 12;\n\nexport function hashPassword(value: string) {\n  return hash(value, PASSWORD_SALT_ROUNDS);\n}\n\nexport function verifyPassword(value: string, passwordHash: string) {\n  return compare(value, passwordHash);\n}",
+      "language": "typescript",
+      "problem": "Passwords must be verified against a stored hash.",
+      "explanation": "The helper hashes with bcrypt using 12 rounds and compares supplied passwords with stored hashes. auth.ts calls verification inside the credentials flow.",
+      "concept": "One-way password hashing",
+      "limitation": "A password hash does not replace rate limits, session invalidation or authorization checks.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "lib/password.ts"
+      ]
+    },
+    {
+      "title": "Production networks are explicit",
+      "path": "compose.prod.yml",
+      "startLine": 15,
+      "endLine": 31,
+      "code": "    networks:\n      - proxy\n      - backend\n\n  migrate:\n    build:\n      context: .\n      dockerfile: Dockerfile.migrate\n\n    env_file:\n      - .env.production\n\n    command:\n      - npm\n      - run\n      - db:migrate\n",
+      "language": "yaml",
+      "problem": "The web container must join existing proxy and database networks.",
+      "explanation": "Compose connects the application to proxy and backend networks. A separate migration service runs db:migrate on the backend network. The remaining file declares both networks external.",
+      "concept": "Container deployment boundaries",
+      "limitation": "The file does not prove a deployment succeeded or that migrations are ordered ahead of all traffic.",
+      "omittedContext": true,
+      "status": "verified-implementation",
+      "sources": [
+        "compose.prod.yml"
+      ]
+    }
+  ],
+  "technicalDecisions": [
+    {
+      "title": "Scope data by the authenticated business",
+      "requirement": "Keep businesses’ documents separate.",
+      "approach": "Resolve the business on the server and include its ID in customer/service/document queries.",
+      "fit": "Ownership is checked where data is read or changed.",
+      "advantages": "A copied customer ID alone cannot satisfy the shown ownership predicate.",
+      "tradeoffs": "Each action must consistently apply scoping; a plain foreign key does not prove cross-tenant ownership.",
+      "alternatives": "Centralized scoped repositories or database row-level security are possible future alternatives.",
+      "sources": [
+        "app/dashboard/customers/actions.ts",
+        "app/dashboard/quotes/actions.ts",
+        "lib/db/schema.ts"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Durable receipts inside the write transaction",
+      "requirement": "Handle double-clicks and retrying a lost response.",
+      "approach": "Use a transaction-scoped advisory lock and unique tenant/operation/submission receipt.",
+      "fit": "The receipt cannot commit without the application write.",
+      "advantages": "Concurrent identical submissions can replay one result.",
+      "tradeoffs": "Clients must preserve the key for retries and create a new key for a new intent. Receipt retention needs a policy.",
+      "alternatives": "A durable command queue or explicit idempotency HTTP API could serve different requirements.",
+      "sources": [
+        "lib/create-submission.ts",
+        "lib/db/schema.ts"
+      ],
+      "status": "retrospective-explanation"
+    },
+    {
+      "title": "Build the web container on the VPS",
+      "requirement": "Run the Next.js application on existing Docker infrastructure.",
+      "approach": "A staged Node image and SSH-triggered Compose build target external networks.",
+      "fit": "The runner copies standalone output and runs as a non-root user.",
+      "advantages": "One application image can join the existing proxy and database infrastructure.",
+      "tradeoffs": "Mutable latest images and rebuilds on the host make precise rollback less direct; deployment health is unverified.",
+      "alternatives": "Build an immutable image in CI, promote by digest and rehearse rollback. This is retrospective analysis.",
+      "sources": [
+        "Dockerfile",
+        "compose.prod.yml",
+        ".github/workflows/deploy.yml"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "engineeringChallenges": [
+    {
+      "title": "A retry must not duplicate a document",
+      "problem": "The client can submit again after the first result is lost.",
+      "investigation": "Source inspection connects createQuote’s callback to createOnce and the unique receipt identity.",
+      "solution": "Serialize matching submissions, replay saved results and persist new results with the write.",
+      "verification": "The implementation is source-reviewed. The inspected financial integration suite exercises ownership and partial-write failures; duplicate-submission concurrency testing remains future work.",
+      "lesson": "The durable boundary includes both the business write and the response receipt.",
+      "sources": [
+        "app/dashboard/quotes/actions.ts",
+        "lib/create-submission.ts",
+        "lib/db/schema.ts",
+        "tests/quote-financial-integration.test.ts"
+      ],
+      "status": "retrospective-explanation"
+    }
+  ],
+  "testing": [
+    {
+      "title": "Financial integration suite",
+      "text": "The suite invokes real quote actions against disposable PostgreSQL 17 while mocking identity and Next.js response boundaries. It is skipped without its explicit test database configuration. It was inspected, not run here.",
+      "sources": [
+        "tests/quote-financial-integration.test.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Calculation and snapshot checks",
+      "text": "Selected Vitest files cover quote money, workflow calculations and document snapshots. These are implementation evidence, not a published passing count.",
+      "sources": [
+        "tests/quote-money.test.ts",
+        "tests/workflows.test.ts",
+        "tests/document-snapshots.test.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Failure boundaries",
+      "text": "Zod errors and safe action errors return to the form. The document write is transactional, but post-commit activity logging can still fail after persistence.",
+      "sources": [
+        "app/dashboard/quotes/actions.ts",
+        "lib/create-submission.ts"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "security": [
+    {
+      "title": "Session and billing checks",
+      "text": "Credentials verification uses bcrypt; JWT sessions are configured; the auth callback checks a stored session version and verified email. Business helpers resolve ownership and gate billed features.",
+      "sources": [
+        "auth.ts",
+        "lib/password.ts",
+        "lib/auth.ts",
+        "lib/billing-access.ts",
+        "auth.config.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Application-level tenant isolation",
+      "text": "Customer writes and quote ownership lookups include the business ID. This is evidence for these code paths, not a universal security audit.",
+      "sources": [
+        "app/dashboard/customers/actions.ts",
+        "app/dashboard/quotes/actions.ts"
+      ],
+      "status": "verified-implementation"
+    },
+    {
+      "title": "Existing structured logs",
+      "text": "The logger recursively redacts sensitive key names and omits production error stacks. Monitoring, alerting and full redaction coverage are separate concerns.",
+      "sources": [
+        "lib/observability.ts"
+      ],
+      "status": "verified-implementation"
+    }
+  ],
+  "developmentHistory": [
+    {
+      "date": "2026-09-27",
+      "commit": "ce8318e562363321742464e5b31790a9fcd3a074",
+      "title": "feat: add instrumentation registration and error handling utilities",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-10-17",
+      "commit": "f39b9fb37dbaa737d5d024c1e92ab52fbb2b2903",
+      "title": "refactor: streamline app URL configuration and remove unused environment variables",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-10-17",
+      "commit": "9127c3f65d3b6cd0c8bddde250f3d7faf44b16e9",
+      "title": "feat: enhance performance by consolidating queries and reusing Intl formatters",
+      "status": "verified-implementation",
+      "sources": []
+    },
+    {
+      "date": "2026-10-17",
+      "commit": "d2f8bb029d058194bdb681ebaf9d7bd29744a1b9",
+      "title": "feat: implement server list hooks and queries for pagination and filtering",
+      "status": "verified-implementation",
+      "sources": []
+    }
+  ],
+  "lessonsLearned": [],
+  "futureImprovements": [
+    {
+      "title": "Document both server modules",
+      "text": "Document which routes use Next.js and what consumes the separate Spring API.",
+      "sources": [
+        "backend/README.md",
+        "compose.prod.yml"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Rehearse release recovery",
+      "text": "Use immutable release references, a migration/deployment ordering plan and tested recovery instructions.",
+      "sources": [
+        ".github/workflows/deploy.yml",
+        "compose.prod.yml"
+      ],
+      "status": "proposed-improvement"
+    },
+    {
+      "title": "Extend existing reliability evidence",
+      "text": "Build on current integration tests and structured logging with duplicate-submission concurrency tests, delivery-failure tests, monitored alerts and recovery checks.",
+      "sources": [
+        "tests/quote-financial-integration.test.ts",
+        "lib/observability.ts"
+      ],
+      "status": "proposed-improvement"
+    }
+  ],
+  "status": "verified-implementation",
+  "sources": [
+    "app/dashboard/customers/actions.ts",
+    "app/dashboard/quotes/actions.ts",
+    "lib/create-submission.ts",
+    "lib/db/schema.ts",
+    "auth.ts",
+    "lib/auth.ts",
+    "lib/password.ts",
+    "lib/billing-access.ts",
+    "lib/document-snapshots.ts",
+    "lib/observability.ts",
+    "Dockerfile",
+    "compose.prod.yml",
+    ".github/workflows/deploy.yml",
+    "backend/README.md",
+    "tests/quote-financial-integration.test.ts",
+    "tests/quote-money.test.ts",
+    "tests/workflows.test.ts",
+    "tests/document-snapshots.test.ts",
+    "lib/payfast.ts",
+    "lib/whatsapp.ts",
+    "lib/email-verification.ts",
+    "auth.config.ts",
+    "app/api/quotes/[id]/pdf/route.ts",
+    "app/api/payfast/checkout/route.ts",
+    "app/api/payfast/notify/route.ts",
+    "components/quotes/quote-builder-form.tsx"
+  ]
+}
