@@ -74,8 +74,8 @@ links per PDF, referee privacy and footer clearance. Render the PDFs and inspect
 each page after changing content; automated text extraction alone cannot establish
 that a document is visually correct. The portfolio evidence tests run with `npm test`. They validate content provenance and publication boundaries; they do not run the four source applications.
 
-The original developer PDF is preserved in `archive/original-cvs/`, outside the
-public export because it contains referee contact details. The original
+The legacy developer PDF is not distributed; use the current CV downloads.
+The legacy
 `cv-junior-developer.html`, legacy generator, `print-cv.html`, support CV source
 and Systems Development PDF are retained for reference. They do not generate the
 current downloads. See `CV_IMPROVEMENT_REPORT.md` for evidence and validation.
