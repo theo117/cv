@@ -1,4 +1,3 @@
-export const projectEngineeringPaths: Record<string, string> = {
-  tradeflow: "/engineering/tradeflow/", churchflow: "/engineering/churchflow/",
-  pos: "/engineering/java-pos/", clinical: "/engineering/clinical-reasoning-assistant/",
-};
+import paths from "./project-engineering-links.json";
+
+export const projectEngineeringPaths: Record<string, string> = paths;

@@ -57,8 +57,10 @@ Edit `data/professional-profile.json`, then run:
 ```bash
 npm run cv:generate
 npm run cv:validate
+npm run engineering:validate
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
@@ -68,9 +70,21 @@ Use `node scripts/generate-targeted-cvs.mjs --html-only` to prepare HTML without
 browser. The targeted stylesheet extends the existing CV design. Each summary
 must contain 45–65 words.
 
+The Full-Stack CV features TradeFlow, then ChurchFlow, JavaPOS and the clinical
+documentation prototype. The Java / Backend CV features ChurchFlow, followed by
+JavaPOS, TradeFlow and the prototype. `skillOrder`, optional `skillOmissions` and
+project overrides select role-specific content from the shared profile;
+`scripts/cv-content.mjs` applies the same selections in generation and validation.
+Project engineering URLs come from `data/project-engineering-links.json`, also
+exposed to the website through `data/project-engineering-links.ts`. Generation
+checks each route against its case study and repository instead of duplicating
+engineering URLs in the CV content.
+
 Validation requires Poppler's `pdfinfo` and `pdftotext`. It checks two tagged A4
-pages, complete content on the intended pages, contact consistency, 16 clickable
-links per PDF, referee privacy and footer clearance. Render the PDFs and inspect
+pages, complete content and raw/default reading order on the intended pages, contact
+consistency, 20 clickable links per PDF (including four engineering case studies),
+exact link destinations and page order, referee privacy, text bounds, text overlap
+and footer clearance. Render the PDFs and inspect
 each page after changing content; automated text extraction alone cannot establish
 that a document is visually correct. The portfolio evidence tests run with `npm test`. They validate content provenance and publication boundaries; they do not run the four source applications.
 
@@ -78,7 +92,8 @@ The original developer PDF is preserved in `archive/original-cvs/`, outside the
 public export because it contains referee contact details. The original
 `cv-junior-developer.html`, legacy generator, `print-cv.html`, support CV source
 and Systems Development PDF are retained for reference. They do not generate the
-current downloads. See `CV_IMPROVEMENT_REPORT.md` for evidence and validation.
+current downloads. See `docs/CV_V3_IMPLEMENTATION_REPORT.md` for the engineering
+edition's content comparison, source evidence and verification results.
 
 
 ## Engineering case studies
