@@ -240,20 +240,28 @@ export default function Portfolio() {
           <div className="about-layout" data-reveal>
             <div className="about-copy">
               <p>
-                I’m Theodore, a junior software developer based in Pretoria.
-                Alongside my internship, I build independent web and desktop
-                applications through Teodor Dev Tech, including business
-                administration tools and a point-of-sale app.
+                I&apos;m a junior software developer based in Pretoria with a
+                Diploma in Systems Development and a background in IT support.
               </p>
               <p>
-                At Pinnacle ICT, I work on an existing CRM system and make
-                improvements based on guidance from senior developers. My earlier
-                IT support roles involved troubleshooting technical issues,
-                recording incidents and helping users.
+                What I enjoy most about software development is taking an idea
+                and turning it into something useful. I enjoy exploring new
+                technologies, solving technical problems and finding ways to make
+                everyday tasks easier through software.
               </p>
-              <p className="learning-note">
-                <span>Learning through</span>Independent projects and reviews
-                from senior developers.
+              <p>
+                Alongside my internship at Pinnacle ICT, I develop my own
+                applications through Teodor Dev Tech. These projects give me
+                opportunities to apply what I&apos;ve learnt, experiment with
+                different technologies and improve my understanding of software
+                development.
+              </p>
+              <p>
+                I value learning from experienced developers and welcome
+                constructive feedback. My goal is to become a well-rounded
+                software developer who not only builds working applications but
+                also understands how they work and how to maintain and improve
+                them.
               </p>
             </div>
             <div className="capabilities">
