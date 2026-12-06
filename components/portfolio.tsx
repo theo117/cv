@@ -138,15 +138,15 @@ export default function Portfolio() {
             <h1 id="hero-title"><span>Theodore</span><span>Nelson<span className="name-period">.</span></span></h1>
           </div>
           <div className="hero-bottom shell">
-            <p>Java and Spring Boot. React and Next.js.<br />Built, tested and maintained with care.</p>
+            <p>Java and Spring Boot. React and Next.js.<br />Web and desktop projects, with source code.</p>
             <a className="round-link" href="#work">Explore my work <span><ArrowDown size={18} /></span></a>
           </div>
         </section>
         </div>
 
         <section className="manifesto shell section" aria-label="Introduction">
-          <p className="eyebrow">Built for the real world</p>
-          <h2 data-reveal>Good software makes<br />the complex feel <em>simple.</em></h2>
+          <p className="eyebrow">My background</p>
+          <h2 data-reveal>From IT support<br />to software <em>development.</em></h2>
           <div className="manifesto-detail" data-reveal>
             <p>{profile.summary}</p>
             <div className="cv-options"><a className="text-link" href={links.cvDownload} download>Full-Stack CV <Download size={16} /></a><a className="text-link" href={links.backendDownload} download>Java / Backend CV <Download size={16} /></a></div>
@@ -157,12 +157,12 @@ export default function Portfolio() {
           <div className="section-heading" data-reveal>
             <div>
               <p className="eyebrow">Selected work</p>
-              <h2>Built around real needs.</h2>
+              <h2>Projects I’ve built.</h2>
             </div>
             <p>
-              Four applications. Source code and demos.
+              Four independent projects.
               <br />
-              The same care for making software useful.
+              Source code, demos and technical details.
             </p>
           </div>
           <nav className="project-index" aria-label="Direct project links">
@@ -193,9 +193,9 @@ export default function Portfolio() {
                 <em>A focus on software.</em>
               </h2>
               <p>
-                Years of resolving incidents and helping users shaped how I
-                approach development: understand the problem, make the solution
-                clear, and think about what happens after release.
+                My professional experience is in IT support and a software
+                development internship. Alongside this, I build independent web
+                and desktop applications through Teodor Dev Tech.
               </p>
               <a className="text-link" href={links.cvDownload} download>
                 View my full CV <Download size={16} />
@@ -229,29 +229,31 @@ export default function Portfolio() {
         <section className="about-section shell section" id="about">
           <div className="section-heading" data-reveal>
             <div>
-              <p className="eyebrow">About & capabilities</p>
+              <p className="eyebrow">About & skills</p>
               <h2>
-                Curious about how things work.
+                Building projects.
                 <br />
-                <em>Careful about how they’re used.</em>
+                <em>Learning from feedback.</em>
               </h2>
             </div>
           </div>
           <div className="about-layout" data-reveal>
             <div className="about-copy">
               <p>
-                I’m Theodore, a Java and full-stack developer based in Pretoria.
-                I develop independent applications through Teodor Dev Tech and
-                contribute frontend improvements and prototypes at Pinnacle ICT.
+                I’m Theodore, a junior software developer based in Pretoria.
+                Alongside my internship, I build independent web and desktop
+                applications through Teodor Dev Tech, including business
+                administration tools and a point-of-sale app.
               </p>
               <p>
-                My IT support background shapes how I investigate defects,
-                document technical work and communicate with users. I bring that
-                approach to database design, application development and deployment.
+                At Pinnacle ICT, I work on an existing CRM system and make
+                improvements based on guidance from senior developers. My earlier
+                IT support roles involved troubleshooting technical issues,
+                recording incidents and helping users.
               </p>
               <p className="learning-note">
-                <span>Currently developing</span>Deeper Spring architecture,
-                testing, and production delivery.
+                <span>Learning through</span>Independent projects and reviews
+                from senior developers.
               </p>
             </div>
             <div className="capabilities">
@@ -269,11 +271,11 @@ export default function Portfolio() {
           </div>
           <div className="qualifications" data-reveal>
             <div>
-              <p className="eyebrow">Education & credentials</p>
+              <p className="eyebrow">Education & qualifications</p>
               <p>
-                A formal foundation.
+                Systems Development.
                 <br />
-                Continued learning.
+                IT support qualifications.
               </p>
             </div>
             <div className="credential-list">
@@ -296,13 +298,13 @@ export default function Portfolio() {
             <div>
               <p className="eyebrow">Get in touch</p>
               <h2>
-                Good software starts
+                Looking for my
                 <br />
-                with a <em>conversation.</em>
+                <em>next development role.</em>
               </h2>
               <p>
                 I’m looking for a junior backend or full-stack role where I can
-                contribute, learn, and build useful software with a team.
+                contribute, learn and build useful software with a team.
               </p>
               <a className="button contact-button" href={links.email}>
                 Let’s talk <ArrowUpRight size={18} />
@@ -346,7 +348,7 @@ export default function Portfolio() {
       </main>
       <footer className="shell">
         <a className="footer-name" href="#top">
-          Theodore Nelson<span>Built with care in Pretoria.</span>
+          Theodore Nelson<span>Software developer in Pretoria.</span>
         </a>
         <p>Teodor Dev Tech</p>
         <a className="text-link" href="#top">

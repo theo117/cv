@@ -1,6 +1,6 @@
 {
   "name": "Theodore Nelson",
-  "headline": "Java & Full-Stack Developer",
+  "headline": "Junior Java & Full-Stack Developer",
   "location": "Pretoria, South Africa",
   "phone": "+27 60 636 0886",
   "email": "theodorelnelson@outlook.com",
@@ -13,12 +13,12 @@
     "cvDownload": "/Theodore_Nelson_CV_Junior_Fullstack_Developer.pdf",
     "backendDownload": "/Theodore_Nelson_CV_Junior_Backend_Developer.pdf"
   },
-  "summary": "Junior full-stack developer with an NQF Level 6 Diploma in Systems Development and professional IT support experience. Gaining commercial development experience at Pinnacle ICT, contributing to an existing CRM with senior-developer feedback. My independent projects use Java, Spring Boot, React, Next.js, relational databases, testing and Docker deployment configuration.",
+  "summary": "I am a junior software developer with an NQF Level 6 Diploma in Systems Development and a background in IT support. I am currently completing a software development internship at Pinnacle ICT, where I work on an existing CRM system under the guidance of senior developers. My development experience includes Java, React, Next.js, database development and application deployment.",
   "skills": [
     {
       "id": "languages",
       "title": "Languages",
-      "detail": "Application and query languages",
+      "detail": "Programming languages and SQL",
       "items": [
         "Java",
         "TypeScript",
@@ -28,8 +28,8 @@
     },
     {
       "id": "backend",
-      "title": "Backend engineering",
-      "detail": "Business logic and API development",
+      "title": "Backend development",
+      "detail": "APIs and application logic",
       "items": [
         "Spring Boot",
         "REST APIs",
@@ -57,7 +57,7 @@
     {
       "id": "data",
       "title": "Databases",
-      "detail": "Relational modelling and persistence",
+      "detail": "Relational database design and data storage",
       "items": [
         "PostgreSQL",
         "SQLite",
@@ -68,7 +68,7 @@
     {
       "id": "delivery",
       "title": "Tools & deployment",
-      "detail": "Version control and application delivery",
+      "detail": "Version control, builds and deployment",
       "items": [
         "Git",
         "GitHub",
@@ -83,8 +83,8 @@
     },
     {
       "id": "engineering",
-      "title": "Testing & engineering",
-      "detail": "Verification and maintenance",
+      "title": "Testing & debugging",
+      "detail": "Application testing and troubleshooting",
       "items": [
         "JUnit",
         "Mockito",
@@ -106,9 +106,9 @@
       "type": "Internship",
       "current": true,
       "bullets": [
-        "Improved existing enterprise CRM components and styling using React, TypeScript, Vite and Tailwind CSS.",
-        "Prototyped an adaptive CRM workspace while retaining existing application functionality.",
-        "Used GitLab development branches to submit changes for senior-developer review and incorporated technical feedback into subsequent iterations."
+        "Improve components and layouts in an existing CRM system using React, TypeScript, Vite and Tailwind CSS.",
+        "Built a CRM workspace prototype while keeping existing application features.",
+        "Use GitLab development branches and make improvements based on reviews and guidance from senior developers."
       ]
     },
     {
@@ -119,9 +119,9 @@
       "type": "Independent projects",
       "current": true,
       "bullets": [
-        "Develop independent Java, Spring Boot and Next.js applications, covering API integration, relational data models, authentication and business workflows.",
-        "Configure Docker/Linux VPS deployment and maintain application repositories with Git and GitHub.",
-        "Investigate application and deployment defects, implement fixes and add automated checks where applicable."
+        "Develop independent web and desktop projects using Java, Spring Boot and Next.js; create APIs, design relational databases and add application features.",
+        "Set up Docker deployment for a Linux VPS and maintain source code using Git and GitHub.",
+        "Troubleshoot and resolve software and deployment issues; add automated checks where needed."
       ]
     },
     {
@@ -132,7 +132,7 @@
       "type": "IT support",
       "current": false,
       "bullets": [
-        "Investigated workstation, software, network, printer and access issues; resolved incidents and guided users."
+        "Troubleshot computer, software, network, printer and access issues, resolved incidents and helped users."
       ]
     },
     {
@@ -143,7 +143,7 @@
       "type": "IT support",
       "current": false,
       "bullets": [
-        "Provided desktop and basic network support; documented incidents and communicated resolutions to users."
+        "Provided desktop and basic network support, recorded incidents and explained the fixes to users."
       ]
     }
   ],
@@ -153,10 +153,10 @@
       "number": "01",
       "name": "TradeFlow SA",
       "label": "Service business management",
-      "summary": "Built a full-stack platform for South African service businesses to manage customers, services, quotations and invoices.",
-      "problem": "Keep customer records, pricing and billing documents connected throughout a service business workflow.",
-      "impact": "Implemented authenticated Next.js Server Actions, input validation and business-scoped PostgreSQL queries. Quotation and invoice workflows use server-side pricing, transactional writes, idempotent submissions, historical document snapshots and PDF exports.",
-      "lesson": "Docker and SSH deployment configuration targets a Linux VPS behind Caddy. Vitest covers financial calculations and workflow regressions. A separate Spring Boot/JPA API implements authentication and customer endpoints; the web app uses Next.js server code. PayFast, WhatsApp and email code is configuration-dependent.",
+      "summary": "Built a web application for South African service businesses to manage customers, services, quotations and invoices.",
+      "problem": "Keep customer details, prices, quotations and invoices together for each business.",
+      "impact": "Next.js Server Actions check who is signed in, validate input and limit PostgreSQL queries to that user's business. Transactions save related quote and invoice records together, using prices from the database. Submission keys prevent duplicate records when the same request is retried (idempotency). Document snapshots preserve earlier details, and documents can be exported as PDFs.",
+      "lesson": "Deployment files use Docker, SSH and Caddy for a Linux VPS. Vitest tests check financial calculations and quote and invoice processes. The web app uses Next.js server code; a separate Spring Boot/JPA API handles authentication and customers. PayFast, WhatsApp and email integrations need provider configuration.",
       "stack": [
         "Next.js",
         "React",
@@ -178,9 +178,9 @@
         "Vitest"
       ],
       "bullets": [
-        "Built React/Next.js interfaces and authenticated server-side workflows for customers, quotations, invoices and PDF exports.",
-        "Implemented business-scoped PostgreSQL queries, server-side pricing, transactions and idempotent submissions, with Drizzle migrations and historical document snapshots.",
-        "Configured Docker/Linux VPS deployment with Caddy and GitHub Actions, plus Vitest workflow tests."
+        "Built a React/Next.js app for customers, quotations and invoices, with PDF exports and input checks.",
+        "Limited PostgreSQL queries to the signed-in user's business. Used stored prices, transactions to save related records together and idempotency keys to prevent duplicates.",
+        "Kept document snapshots, used Drizzle migrations and set up Docker deployment for Linux with Caddy and GitHub Actions; added Vitest tests."
       ],
       "video": "/videos/tradeflow-sa-demo-15s.mp4",
       "image": "/images/posters/tradeflow-800.webp",
@@ -192,10 +192,10 @@
       "number": "02",
       "name": "ChurchFlow",
       "label": "Church administration",
-      "summary": "Built a Java application for member records, attendance, donations, events and administration reporting.",
-      "problem": "Bring recurring church administration into a connected set of records and workflows.",
-      "impact": "Implemented Spring Boot REST controllers, constructor-injected services, DTOs and JPA repositories backed by PostgreSQL, with JWT authentication and role-based endpoint authorization.",
-      "lesson": "Separated request DTOs, domain entities and persistence; connected JavaScript screens to the API and included Flyway migrations. JUnit and Mockito donation-formatting tests use mocked persistence, rather than a real database round-trip.",
+      "summary": "Built a Java Spring Boot REST API for member records, attendance, donations, events and reports.",
+      "problem": "Keep church member records and day-to-day administration in one application.",
+      "impact": "Separated controllers, services and JPA repositories so request handling, application logic and PostgreSQL access have distinct roles. Services receive their dependencies through constructor injection. Spring Security handles JWT authentication and role-based authorisation for API endpoints.",
+      "lesson": "Connected JavaScript screens to the API and kept request DTOs separate from database entities. Included Flyway migrations. JUnit and Mockito tests check donation amount formatting using a mocked repository; they do not check values saved to a real database.",
       "stack": [
         "Java",
         "Spring Boot",
@@ -216,8 +216,8 @@
         "Mockito"
       ],
       "bullets": [
-        "Built a member administration REST API with Spring Boot, constructor-injected services, DTOs and JPA repositories.",
-        "Implemented JWT authentication and role-based endpoint authorization; JUnit/Mockito regression tests check donation formatting using mocked persistence."
+        "Built a Spring Boot REST API for member records, with separate controllers, services and repositories.",
+        "Used dependency injection, JWT authentication and role-based authorisation. JUnit and Mockito tests check donation formatting with a mocked repository."
       ],
       "video": "/videos/churchflow-demo-15s.mp4",
       "image": "/images/posters/img1-800.webp",
@@ -229,10 +229,10 @@
       "number": "03",
       "name": "JavaPOS — Desktop Point of Sale",
       "label": "Packaged desktop application",
-      "summary": "Built an offline-capable Java sales and inventory application with a Swing interface and local SQLite storage.",
-      "problem": "Process sales and maintain stock records without depending on an internet connection.",
-      "impact": "Separated cart calculations, receipt generation and JDBC repositories. Sales and refunds update transactions and stock together using database commits and rollbacks.",
-      "lesson": "Uses BigDecimal for monetary calculations and local SQLite persistence. SQLite numeric storage still needs round-trip precision checks. Ant/NetBeans project configuration and a separate Windows MSI packaging script support desktop delivery.",
+      "summary": "Built a Java desktop point-of-sale application for sales and stock management, using Swing and a local SQLite database.",
+      "problem": "Process sales and keep stock records without an internet connection.",
+      "impact": "Kept cart calculations and receipt generation separate from JDBC database operations. Sales and refunds each update the relevant records and stock in one transaction, with a rollback if a database operation fails.",
+      "lesson": "Used BigDecimal for financial calculations and parameterised SQL for database queries. SQLite storage still needs tests for precision when amounts are saved and read back. The project has Ant/NetBeans build files and a separate script to package a Windows MSI installer.",
       "stack": [
         "Java",
         "Swing",
@@ -249,8 +249,8 @@
         "Apache Ant"
       ],
       "bullets": [
-        "Separated cart calculations, business logic and JDBC repositories in an offline Java Swing/SQLite application.",
-        "Implemented sales/refund transactions with commit/rollback, BigDecimal application calculations and parameterised SQL."
+        "Built an offline Java Swing point-of-sale app with SQLite storage through JDBC, keeping cart calculations separate from database operations.",
+        "Used transactions for sales, refunds and stock updates, BigDecimal for financial calculations and parameterised SQL; added Windows MSI packaging."
       ],
       "video": "/videos/JavaPOS-15-second-demo.mp4",
       "image": "/images/posters/img3-800.webp",
@@ -262,10 +262,10 @@
       "number": "04",
       "name": "Clinical Reasoning Assistant",
       "label": "Assistive documentation prototype",
-      "summary": "Built an assistive TypeScript software prototype that turns synthetic consultation notes into structured outputs and editable documents for human review.",
-      "problem": "Turn free-text notes into a consistent review and documentation workflow.",
-      "impact": "Implemented a Clerk-authenticated Next.js API with runtime input validation, provider request timeouts, OpenAI integration and configurable Ollama or rule-based fallbacks. Structured responses support editable notes and referral letters; heuristic screening flags common personal identifiers.",
-      "lesson": "Saved cases use per-user browser storage. Outputs require clinician review; this project does not establish medical accuracy or clinical validation.",
+      "summary": "Built an assistive TypeScript prototype that turns synthetic consultation notes into structured responses and editable documents for human review.",
+      "problem": "Turn free-text notes into editable notes and referral letters for review.",
+      "impact": "The Next.js API uses Clerk sign-in, validates input and sets time limits on AI provider requests. It tries OpenAI, then configured Ollama, then built-in rules if providers are unavailable or fail. It returns structured responses and checks for common personal identifiers before processing notes.",
+      "lesson": "Saved cases stay in browser storage for each user. Identifier checks can miss personal information. This is an assistive software prototype for synthetic data, with no medical validation; outputs require clinician review.",
       "stack": [
         "Next.js",
         "React",
@@ -281,7 +281,7 @@
         "Clerk"
       ],
       "bullets": [
-        "Built an authenticated Next.js API for an assistive documentation prototype with OpenAI, configurable Ollama and rule-based fallbacks; added input validation, provider timeouts, structured JSON and heuristic identifier screening."
+        "Built an authenticated Next.js assistive prototype with OpenAI, configurable Ollama or rule-based fallbacks, input validation, request timeouts and structured JSON. Checks for common personal identifiers before processing synthetic notes; outputs need human review and are not medically validated."
       ],
       "video": "/videos/clinical-reasoning-demo-15s.mp4",
       "image": "/images/posters/clinical-reasoning-still-800.webp",
@@ -316,7 +316,7 @@
     "backend": {
       "title": "Junior Java / Backend Developer",
       "filename": "Theodore_Nelson_CV_Junior_Backend_Developer",
-      "summary": "Junior software developer with an NQF Level 6 Diploma in Systems Development and professional IT support experience. Currently gaining commercial development experience at Pinnacle ICT. My independent projects cover Java, Spring Boot, REST APIs, layered architecture, dependency injection, relational databases, authentication, database transactions and testing.",
+      "summary": "I am a qualified Systems Development graduate with a background in IT support and a strong interest in Java and backend development. I am currently completing a software development internship at Pinnacle ICT. Through my independent projects, I have gained practical experience with Spring Boot, REST APIs, SQL databases, object-oriented programming and application testing.",
       "skillOrder": [
         "languages",
         "backend",
@@ -333,19 +333,19 @@
       ],
       "projectOverrides": {
         "churchflow": [
-          "Developed a Spring Boot REST API for member and administration workflows, separating controllers, services, DTOs and Spring Data JPA repositories.",
-          "Used constructor dependency injection and Spring Security for JWT authentication and role-based endpoint authorization.",
-          "Added JUnit and Mockito regression tests for donation amount formatting with mocked persistence."
+          "Developed a Java Spring Boot REST API for church administration, with separate controllers, services, DTOs and Spring Data JPA repositories.",
+          "Used constructor dependency injection and Spring Security for JWT authentication and role-based authorisation.",
+          "Added JUnit and Mockito tests for donation amount formatting using a mocked repository."
         ],
         "pos": [
-          "Applied object composition to separate cart calculations, business logic and JDBC repositories in an offline Java Swing/SQLite application.",
-          "Implemented sales/refund transactions with commit/rollback, BigDecimal application calculations and parameterised SQL; configured Ant builds and Windows MSI packaging."
+          "Used object composition to keep cart calculations and business logic separate from JDBC database operations in an offline Java Swing/SQLite desktop app.",
+          "Used transactions for sales, refunds and stock updates, BigDecimal calculations and parameterised SQL; configured Ant builds and separate Windows MSI packaging."
         ],
         "tradeflow": [
-          "Built authenticated Next.js workflows with business-scoped PostgreSQL queries, server-side pricing, transactions, idempotent submissions and historical snapshots; configured Docker/Caddy deployment and Vitest tests."
+          "Built a Next.js app for quotations and invoices, with sign-in checks and PostgreSQL queries limited to each business. Used stored prices, transactions to save related records together, idempotency keys to prevent duplicates and snapshots to keep document history; set up Docker/Caddy deployment for Linux and added Vitest tests."
         ],
         "clinical": [
-          "Built an authenticated Next.js API for an assistive documentation prototype with OpenAI, configurable Ollama and rule-based fallbacks. Added input validation, provider timeouts and structured JSON."
+          "Built an authenticated Next.js assistive prototype with OpenAI, configurable Ollama or rule-based fallbacks, input validation, request timeouts and structured JSON. Checks for common personal identifiers before processing synthetic notes; outputs need human review and are not medically validated."
         ]
       },
       "skillOmissions": {

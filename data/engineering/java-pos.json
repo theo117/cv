@@ -145,7 +145,7 @@
         {
           "id": "jdbc",
           "label": "JDBC / DatabaseManager",
-          "detail": "Connection configuration enables foreign keys and busy timeout; initialization creates schema and WAL mode.",
+          "detail": "Connection configuration enables foreign keys and busy timeout; initialisation creates schema and WAL mode.",
           "x": 2,
           "y": 1,
           "sources": [
@@ -310,8 +310,8 @@
       "language": "java",
       "problem": "Product names and monetary values must be supplied as data, not concatenated into SQL instructions.",
       "explanation": "The SQL uses placeholders; typed setter calls bind each item’s values and the sale ID. addBatch queues rows and executeBatch writes them within the surrounding connection.",
-      "concept": "Parameterized SQL and batching",
-      "limitation": "Prepared statements protect this value-binding boundary; they do not authorize the caller or validate every business rule.",
+      "concept": "Parameterised SQL and batching",
+      "limitation": "Prepared statements protect this value-binding boundary; they do not authorise the caller or validate every business rule.",
       "omittedContext": true,
       "status": "verified-implementation",
       "sources": [
@@ -360,9 +360,9 @@
       "code": "    private void configureConnection(Connection connection) throws SQLException\n    {\n        try (Statement statement = connection.createStatement())\n        {\n            statement.execute(\"PRAGMA foreign_keys = ON\");\n            statement.execute(\"PRAGMA busy_timeout = 5000\");\n        }\n    }\n",
       "language": "java",
       "problem": "Foreign-key enforcement and lock waiting need to be enabled for each JDBC connection.",
-      "explanation": "DatabaseManager calls this helper from getConnection. Initialization separately creates tables/indexes and sets WAL and synchronous NORMAL.",
+      "explanation": "DatabaseManager calls this helper from getConnection. Initialisation separately creates tables/indexes and sets WAL and synchronous NORMAL.",
       "concept": "Embedded database configuration",
-      "limitation": "WAL improves local read/write behavior but does not turn SQLite into a multi-server database. Recovery and contention still need testing.",
+      "limitation": "WAL improves local read/write behaviour but does not turn SQLite into a multi-server database. Recovery and contention still need testing.",
       "omittedContext": true,
       "status": "verified-implementation",
       "sources": [
@@ -460,10 +460,10 @@
       "title": "Use an embedded database for a local application",
       "requirement": "Keep the installed POS usable without a database server or internet access.",
       "approach": "Store SQLite under local application data and obtain configured JDBC connections.",
-      "fit": "The executable can initialize and use its own file-based database.",
+      "fit": "The executable can initialise and use its own file-based database.",
       "advantages": "Simple local deployment and offline persistence.",
       "tradeoffs": "Concurrent writes and larger multi-terminal deployments need a deliberate design; local files require backup and recovery.",
-      "alternatives": "A server database such as PostgreSQL could centralize multi-terminal records with a service API.",
+      "alternatives": "A server database such as PostgreSQL could centralise multi-terminal records with a service API.",
       "sources": [
         "POSApp-main/src/DatabaseManager.java"
       ],
@@ -476,7 +476,7 @@
       "fit": "The data write transaction stays in SaleRepository.",
       "advantages": "One transaction implementation serves both entry paths.",
       "tradeoffs": "Duplicated cart/tax logic can drift between interfaces.",
-      "alternatives": "Extract a shared checkout service and verify both interfaces against the same behavior.",
+      "alternatives": "Extract a shared checkout service and verify both interfaces against the same behaviour.",
       "sources": [
         "POSApp-main/src/SaleRepository.java",
         "POSApp-main/src/CartService.java",
@@ -505,8 +505,8 @@
       "approach": "The project imports Ant build-impl.xml; the MSI batch script directly invokes javac, jar and jpackage.",
       "fit": "The Windows CI job runs the packaging script on JDK21.",
       "advantages": "The script packages UI assets, SQLite classes and a Windows installer.",
-      "tradeoffs": "Multiple build paths and tracked generated artifacts complicate reproducibility. No Windows build was run here.",
-      "alternatives": "Consolidate build inputs and make CI produce versioned, reproducible artifacts.",
+      "tradeoffs": "Multiple build paths and tracked generated artefacts complicate reproducibility. No Windows build was run here.",
+      "alternatives": "Consolidate build inputs and make CI produce versioned, reproducible artefacts.",
       "sources": [
         "POSApp-main/build.xml",
         "POSApp-main/build-installer-msi.bat",
@@ -560,7 +560,7 @@
     },
     {
       "title": "Installer verification boundary",
-      "text": "A Windows/JDK21 GitHub Actions workflow calls the MSI batch script and uploads artifacts. This task did not run Windows packaging or assert a successful workflow.",
+      "text": "A Windows/JDK21 GitHub Actions workflow calls the MSI batch script and uploads artefacts. This task did not run Windows packaging or assert a successful workflow.",
       "sources": [
         ".github/workflows/build-msi.yml",
         "POSApp-main/build-installer-msi.bat"
@@ -640,7 +640,7 @@
     },
     {
       "title": "Persist money with an explicit exact representation",
-      "text": "Evaluate integer minor units or a deliberately tested decimal serialization strategy; verify round-trips and report totals.",
+      "text": "Evaluate integer minor units or a deliberately tested decimal serialisation strategy; verify round-trips and report totals.",
       "sources": [
         "POSApp-main/src/DatabaseManager.java",
         "POSApp-main/src/CartService.java"
@@ -649,7 +649,7 @@
     },
     {
       "title": "Unify checkout rules and stable product identity",
-      "text": "Share calculation/validation behavior across the two interfaces and replace name-based refund product lookup with a stable product reference.",
+      "text": "Share calculation/validation behaviour across the two interfaces and replace name-based refund product lookup with a stable product reference.",
       "sources": [
         "POSApp-main/src/SaleRepository.java",
         "POSApp-main/src/CartService.java",
@@ -669,7 +669,7 @@
     },
     {
       "title": "Make one reproducible packaging path",
-      "text": "Reduce generated/bundled build artifacts and test versioned installer outputs in Windows CI.",
+      "text": "Reduce generated/bundled build artefacts and test versioned installer outputs in Windows CI.",
       "sources": [
         "POSApp-main/build.xml",
         "POSApp-main/build-installer-msi.bat",
@@ -700,7 +700,7 @@
   ],
   "documentationReferences": [
     {
-      "title": "SQLite: datatype and column-affinity behavior",
+      "title": "SQLite: datatype and column-affinity behaviour",
       "url": "https://sqlite.org/datatype3.html#affinity_name_examples",
       "status": "retrospective-explanation",
       "sources": [

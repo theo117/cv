@@ -3,9 +3,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cv.teodordev.co.za"),
-  title: "Theodore Nelson — Software Developer",
+  title: "Theodore Nelson — Junior Software Developer",
   description:
-    "Java and full-stack developer in Pretoria with an NQF Level 6 diploma, professional IT support experience and Spring Boot, Next.js, TypeScript and PostgreSQL projects.",
+    "Junior software developer in Pretoria with an NQF Level 6 Diploma in Systems Development, an internship at Pinnacle ICT and independent Java and full-stack projects.",
   keywords: [
     "Theodore Nelson",
     "Java Developer",
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Theodore Nelson" }],
   openGraph: {
-    title: "Theodore Nelson — Software Developer",
-    description: "Professional software built around real business problems.",
+    title: "Theodore Nelson — Junior Software Developer",
+    description: "Junior software developer in Pretoria with IT support experience and independent Java and full-stack projects.",
     url: "https://cv.teodordev.co.za/",
     siteName: "Theodore Nelson",
     images: [
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "Theodore Nelson — Software Developer",
+        alt: "Theodore Nelson — Junior Software Developer",
       },
     ],
     locale: "en_ZA",
@@ -33,12 +33,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Theodore Nelson — Software Developer",
-    description: "Professional software built around real business problems.",
+    title: "Theodore Nelson — Junior Software Developer",
+    description: "Junior software developer in Pretoria with IT support experience and independent Java and full-stack projects.",
     images: [
       {
         url: "/images/social-preview-20260927.jpg?v=green-v2",
-        alt: "Theodore Nelson — Software Developer",
+        alt: "Theodore Nelson — Junior Software Developer",
       },
     ],
   },

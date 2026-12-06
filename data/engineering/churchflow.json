@@ -161,7 +161,7 @@
         {
           "source": "security",
           "target": "controller",
-          "label": "authorized request"
+          "label": "authorised request"
         },
         {
           "source": "controller",
@@ -197,10 +197,10 @@
       "steps": [
         {
           "title": "Send the form",
-          "text": "The frontend member form calls saveRecord; js/api.js serializes JSON and sends POST /members with a bearer token."
+          "text": "The frontend member form calls saveRecord; js/api.js serialises JSON and sends POST /members with a bearer token."
         },
         {
-          "title": "Authenticate and authorize",
+          "title": "Authenticate and authorise",
           "text": "The JWT filter checks the token and current enabled user. POST /api/members permits ADMIN, PASTOR, SECRETARY and TREASURER."
         },
         {
@@ -213,7 +213,7 @@
         },
         {
           "title": "Persist and map back",
-          "text": "MemberRepository saves the entity. The service returns MemberDetailsResponse without a password hash; Spring serializes it to JSON."
+          "text": "MemberRepository saves the entity. The service returns MemberDetailsResponse without a password hash; Spring serialises it to JSON."
         },
         {
           "title": "Handle response errors",
@@ -269,7 +269,7 @@
       ]
     },
     {
-      "title": "Authorize writes by role",
+      "title": "Authorise writes by role",
       "path": "backend/src/main/java/com/churchmanagement/api/config/SecurityConfig.java",
       "startLine": 96,
       "endLine": 110,
@@ -277,7 +277,7 @@
       "language": "java",
       "problem": "Authenticated users do not all have the same write permissions.",
       "explanation": "POST, PUT and DELETE on the listed resources permit ADMIN, PASTOR, SECRETARY and TREASURER. Subsequent rules permit API GET to these roles plus MEMBER; unmatched routes are denied.",
-      "concept": "Authentication versus role-based authorization",
+      "concept": "Authentication versus role-based authorisation",
       "limitation": "These rules are broad across several resource types. Do not infer narrower finance permissions from a role name.",
       "omittedContext": true,
       "status": "verified-implementation",
@@ -295,7 +295,7 @@
       "problem": "A signed token should not grant access when the current account is disabled.",
       "explanation": "The filter loads the user, checks enabled status and token validity, then builds a Spring security context from current authorities. Other branches reject malformed or invalid tokens with 401.",
       "concept": "Stateless request authentication",
-      "limitation": "JWT validity and role authorization are different boundaries. Token storage and account lifecycle still matter.",
+      "limitation": "JWT validity and role authorisation are different boundaries. Token storage and account lifecycle still matter.",
       "omittedContext": true,
       "status": "verified-implementation",
       "sources": [
@@ -310,7 +310,7 @@
       "code": "        DonationUpsertRequest request = new DonationUpsertRequest(\n            \"Donor\", \"General\", new BigDecimal(\"1234.56\"), \"Sep 12\"\n        );\n        assertEquals(\"R1,234.56\", service.createDonation(request).amount());\n        assertEquals(\"R1,234.56\", service.donations().getFirst().amount());\n        assertEquals(\"R1,234.56\", service.updateDonation(1L, request).amount());\n\n        donation.setAmount(new BigDecimal(\"0.01\"));\n        assertEquals(\"R0.01\", service.donations().getFirst().amount());\n        donation.setAmount(new BigDecimal(\"1200.00\"));\n        assertEquals(\"R1,200\", service.donations().getFirst().amount());\n    }\n}\n",
       "language": "java",
       "problem": "A donation amount should not lose cents when created, listed or edited.",
-      "explanation": "JUnit assertions compare formatted outputs for 1234.56, 0.01 and 1200.00. Mockito supplies repository behavior, so this is a service formatting regression test.",
+      "explanation": "JUnit assertions compare formatted outputs for 1234.56, 0.01 and 1200.00. Mockito supplies repository behaviour, so this is a service formatting regression test.",
       "concept": "BigDecimal and focused regression testing",
       "limitation": "Persistence is mocked. This does not test a database round-trip, and the suite was not executed here.",
       "omittedContext": true,
@@ -320,7 +320,7 @@
       ]
     },
     {
-      "title": "Handle empty and unauthorized responses",
+      "title": "Handle empty and unauthorised responses",
       "path": "js/api.js",
       "startLine": 54,
       "endLine": 69,
@@ -329,7 +329,7 @@
       "problem": "Not every successful response has JSON, and expired sessions need a clear response.",
       "explanation": "401 triggers the supplied logout callback. Non-success status throws. A 204 or deliberately ignored response body returns null instead of attempting JSON parsing.",
       "concept": "HTTP response contracts",
-      "limitation": "The helper handles transport boundaries; it cannot replace server-side authorization or field validation.",
+      "limitation": "The helper handles transport boundaries; it cannot replace server-side authorisation or field validation.",
       "omittedContext": true,
       "status": "verified-implementation",
       "sources": [
@@ -356,7 +356,7 @@
     },
     {
       "title": "Stateless bearer authentication",
-      "requirement": "Authorize frontend API calls without server HTTP sessions.",
+      "requirement": "Authorise frontend API calls without server HTTP sessions.",
       "approach": "Verify JWT signature/expiry and load current account authorities per request.",
       "fit": "The security filter populates the context before controller execution.",
       "advantages": "Enabled status and current authorities are checked against the account.",
@@ -391,7 +391,7 @@
       "problem": "Formatted financial responses can hide fractional values.",
       "investigation": "The DonationPrecisionTest source exercises create/list/update through DashboardService with a mocked repository.",
       "solution": "Use BigDecimal inputs and assert the formatted response for cent values and whole amounts.",
-      "verification": "Regression assertions are present in source. Their execution and database behavior were not verified here.",
+      "verification": "Regression assertions are present in source. Their execution and database behaviour were not verified here.",
       "lesson": "Test the actual boundary being protected: this test guards response formatting, not database arithmetic.",
       "sources": [
         "backend/src/test/java/com/churchmanagement/api/service/DonationPrecisionTest.java"
@@ -487,7 +487,7 @@
   "lessonsLearned": [],
   "futureImprovements": [
     {
-      "title": "Validate requests and centralize errors",
+      "title": "Validate requests and centralise errors",
       "text": "Add field constraints and exception mapping so invalid requests and missing members return predictable status codes.",
       "sources": [
         "backend/src/main/java/com/churchmanagement/api/controller/MemberController.java",
