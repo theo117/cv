@@ -53,7 +53,7 @@ Repository source was inspected through the connected GitHub tool on 15 November
 - Generator: `scripts/generate-targeted-cvs.mjs`, exposed as `npm run cv:generate`. Generated reviewable sources are `cv-junior-backend.html` and `cv-junior-fullstack.html`. `--html-only` is available without Chrome.
 - Styling: `assets/css/cv-targeted.css` extends the unchanged original stylesheet. Original typography, margins, hierarchy, lime accent and two-page philosophy are retained. Main text is 10.5 pt; skills and experience are 10 pt. Spacing and copy were tightened to fit readable content rather than reducing everything to small type.
 - Outputs: `public/Theodore_Nelson_CV_Junior_Backend_Developer.pdf` and `public/Theodore_Nelson_CV_Junior_Fullstack_Developer.pdf`.
-- The original developer PDF contained personal referee details. After validating the new PDFs, moved it outside the public export to `archive/original-cvs/Theodore_Nelson_CV_Junior_Developer.pdf`. Original and archive Git blob hashes both equal `f9a2001d568d9fbdb3c392ca29c572d2b244c207`: its bytes are unchanged. The old public download path is intentionally retired; all current website download links use the new filenames.
+- The legacy developer PDF is not distributed. Current download links use the targeted CV filenames.
 - Original `cv-junior-developer.html`, `cv-support-engineer.html`, `print-cv.html`, original CSS/generator and Systems Development PDF are retained. Historical review documents are also retained and may contain superseded claims. They are not the current content source.
 
 ## Portfolio alignment and focused UX changes
@@ -86,7 +86,7 @@ Repository source was inspected through the connected GitHub tool on 15 November
 - Both documents open and report **two tagged A4 pages**, unencrypted and searchable/selectable. Fonts are embedded with Unicode mappings.
 - Both raw and layout text extraction were reviewed. All four employment entries are on page one; all four selected projects and all three qualifications are on page two.
 - Each PDF contains **16 clickable annotations**: five contact links, eight project links and three certificates. Contact details and employment dates match the shared source.
-- Private referee names and phone numbers are absent from both new PDFs and current portfolio content. The archived original is absent from the final `out/` export.
+- Private referee names and phone numbers are absent from both new PDFs and current portfolio content.
 - Rasterised and visually inspected **every page of both final PDFs**. No clipped content or overlap remains. The original font treatment and two-page layout are preserved. Text bounds and automated page-placement checks complement visual inspection.
 - Footer text clearance is **25.7 pt on page one** and **12.1 pt on page two** for both variants. An early draft exposed a real overflow problem that extraction alone did not detect; the copy/layout were corrected and final outputs rechecked.
 - This establishes practical text extraction and visual quality, not certification by a proprietary ATS or a physical print test.
