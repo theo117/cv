@@ -48,7 +48,7 @@
   "architecture": [
     {
       "title": "Conditional provider selection",
-      "description": "A successful provider returns immediately. An unavailable or failed provider leads to the next branch; the diagram does not imply all providers analyze every request.",
+      "description": "A successful provider returns immediately. An unavailable or failed provider leads to the next branch; the diagram does not imply all providers analyse every request.",
       "nodes": [
         {
           "id": "ui",
@@ -76,7 +76,7 @@
         {
           "id": "validation",
           "label": "Validation + screening",
-          "detail": "Normalize and bound notes, summary and follow-up; reject possible identifiers before provider selection.",
+          "detail": "Normalise and bound notes, summary and follow-up; reject possible identifiers before provider selection.",
           "x": 2,
           "y": 0,
           "sources": [
@@ -189,14 +189,14 @@
   ],
   "workflows": [
     {
-      "title": "Analyze synthetic notes",
+      "title": "Analyse synthetic notes",
       "steps": [
         {
           "title": "Check identity and request format",
           "text": "Clerk userId is required. Malformed JSON returns 400; an anonymous caller receives 401."
         },
         {
-          "title": "Normalize and validate",
+          "title": "Normalise and validate",
           "text": "Trim text, require notes/summary/follow-up content and bound their lengths. Truncate referral specialty to 80 characters."
         },
         {
@@ -288,9 +288,9 @@
       "code": "          format: {\n            type: \"json_schema\",\n            name: \"clinical_reasoning_support\",\n            strict: true,\n            schema: {\n              type: \"object\",\n              additionalProperties: false,\n              properties: {\n                clinicalSummary: { type: \"string\" },\n                possibleConsiderations: {\n                  type: \"array\",\n                  items: { type: \"string\" },\n                },\n                differential: {\n                  type: \"array\",",
       "language": "typescript",
       "problem": "The application needs fields it can render rather than unstructured prose.",
-      "explanation": "The HTTP request declares a strict JSON Schema with typed properties. The response is parsed and normalized before returning analysis to the route.",
+      "explanation": "The HTTP request declares a strict JSON Schema with typed properties. The response is parsed and normalised before returning analysis to the route.",
       "concept": "Structured external API contracts",
-      "limitation": "A schema request and normalization do not establish complete application-side runtime validation or medical accuracy.",
+      "limitation": "A schema request and normalisation do not establish complete application-side runtime validation or medical accuracy.",
       "omittedContext": true,
       "status": "verified-implementation",
       "sources": [
@@ -298,15 +298,15 @@
       ]
     },
     {
-      "title": "Normalize unknown input safely",
+      "title": "Normalise unknown input safely",
       "path": "lib/caseInput.ts",
       "startLine": 26,
       "endLine": 45,
       "code": "function normalizeText(value: unknown): string {\n  return typeof value === \"string\" ? value.trim() : \"\";\n}\n\nexport function normalizeCaseInput(input: {\n  notes?: unknown;\n  summary?: unknown;\n  followUp?: unknown;\n  referralSpecialty?: unknown;\n}): CaseInput {\n  return {\n    notes: normalizeText(input.notes),\n    summary: normalizeText(input.summary),\n    followUp: normalizeText(input.followUp),\n    referralSpecialty: normalizeText(input.referralSpecialty).slice(0, 80),\n  };\n}\n\nexport function validateCaseInput(input: {\n  notes?: unknown;",
       "language": "typescript",
       "problem": "Request body values may be missing or have unexpected types.",
-      "explanation": "Only strings are trimmed into text; other values become empty. Normalization returns a consistent shape and truncates the referral specialty field. Later validation checks required content and length limits.",
-      "concept": "Input normalization and validation boundaries",
+      "explanation": "Only strings are trimmed into text; other values become empty. Normalisation returns a consistent shape and truncates the referral specialty field. Later validation checks required content and length limits.",
+      "concept": "Input normalisation and validation boundaries",
       "limitation": "The later identifier scan excludes referralSpecialty. It should not be described as scanning every submitted field.",
       "omittedContext": true,
       "status": "verified-implementation",
@@ -383,12 +383,12 @@
       "status": "retrospective-explanation"
     },
     {
-      "title": "Ask for structured output, then normalize",
+      "title": "Ask for structured output, then normalise",
       "requirement": "Render a predictable set of editable document fields.",
-      "approach": "Send JSON Schema formatting to the OpenAI Responses endpoint, parse the returned text and normalize it.",
+      "approach": "Send JSON Schema formatting to the OpenAI Responses endpoint, parse the returned text and normalise it.",
       "fit": "Typed fields fit the interface’s response contract.",
       "advantages": "The response carries summary, notes and other structured fields.",
-      "tradeoffs": "Normalization can hide malformed or missing output; TypeScript types do not validate external data.",
+      "tradeoffs": "Normalisation can hide malformed or missing output; TypeScript types do not validate external data.",
       "alternatives": "Add runtime schema validation and reject or label incomplete responses.",
       "sources": [
         "lib/openai.ts",
@@ -402,7 +402,7 @@
       "approach": "Use user-namespaced localStorage and keep up to 30 cases.",
       "fit": "Persistence works within the same browser profile.",
       "advantages": "Simple local persistence and no additional application database.",
-      "tradeoffs": "No encryption, cross-device history or record-level server authorization is established.",
+      "tradeoffs": "No encryption, cross-device history or record-level server authorisation is established.",
       "alternatives": "Use memory-only drafts or a deliberately secured storage design after privacy requirements and evaluation.",
       "sources": [
         "lib/caseStorage.ts"

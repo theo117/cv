@@ -6,14 +6,14 @@ const previewImage =
   "https://cv.teodordev.co.za/images/social-preview-20260927.jpg";
 
 export const metadata: Metadata = {
-  title: "Theodore Nelson — Software Developer",
-  description: "Professional software built around real business problems.",
+  title: "Theodore Nelson — Junior Software Developer",
+  description: "Junior software developer in Pretoria with IT support experience and independent Java and full-stack projects.",
   alternates: {
     canonical: "https://cv.teodordev.co.za/",
   },
   openGraph: {
-    title: "Theodore Nelson — Software Developer",
-    description: "Professional software built around real business problems.",
+    title: "Theodore Nelson — Junior Software Developer",
+    description: "Junior software developer in Pretoria with IT support experience and independent Java and full-stack projects.",
     url: shareUrl,
     siteName: "Theodore Nelson",
     images: [
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "Theodore Nelson — Software Developer",
+        alt: "Theodore Nelson — Junior Software Developer",
       },
     ],
     locale: "en_ZA",
@@ -30,12 +30,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Theodore Nelson — Software Developer",
-    description: "Professional software built around real business problems.",
+    title: "Theodore Nelson — Junior Software Developer",
+    description: "Junior software developer in Pretoria with IT support experience and independent Java and full-stack projects.",
     images: [
       {
         url: previewImage,
-        alt: "Theodore Nelson — Software Developer",
+        alt: "Theodore Nelson — Junior Software Developer",
       },
     ],
   },
