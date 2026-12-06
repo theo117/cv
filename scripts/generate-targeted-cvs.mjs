@@ -1,21 +1,20 @@
-// Shared factual content; preserve the original CV sources and PDFs.
-import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+// Preserve the existing design; select targeted content from the shared profile.
+import { writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { root, profile, selectSkills, selectProjects } from './cv-content.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const profile = JSON.parse(readFileSync(join(root, 'data/professional-profile.json'), 'utf8'));
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const link = (url, label) => `<a href="${escape(url)}">${escape(label)}</a>`;
 const list = items => `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`;
 const section = (number, title) => `<h2><span>${number} /</span> ${title}</h2>`;
-const footer = number => `<footer><span>Theodore Nelson / Curriculum vitae</span><span>0${number} / 02</span></footer>`;
+const footer = number => `<footer><span>${escape(profile.name)} / Curriculum vitae</span><span>0${number} / 02</span></footer>`;
 
 function render(variant) {
-  const skills = variant.skillOrder.map(id => profile.skills.find(group => group.id === id));
-  const projects = variant.projectOrder.map(id => profile.projects.find(project => project.id === id));
+  const skills = selectSkills(variant);
+  const projects = selectProjects(variant);
   return `<!doctype html>
 <html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(profile.name)} | ${escape(variant.title)} CV</title>
@@ -30,9 +29,9 @@ function render(variant) {
 <section class="skills">${section('02', 'Technical skills')}${skills.map(group => `<p><strong>${escape(group.title)}</strong> ${escape(group.items.join(' · '))}</p>`).join('')}</section>
 <section class="experience">${section('03', 'Professional experience')}${profile.experience.map((job, index) => `<article class="entry ${index === 0 ? 'current' : index > 1 ? 'earlier' : ''}"><p class="date">${escape(job.period)}</p><h3>${escape(job.role)}</h3><p class="company">${escape(job.company)} <span>/ ${escape(job.location)}</span></p>${index === 1 ? `<p class="context">${escape(job.type)}</p>` : ''}${index < 2 ? list(job.bullets) : `<p>${escape(job.bullets[0])}</p>`}</article>`).join('')}</section>
 ${footer(1)}</div>
-<div class="page"><div class="continuation"><span>${escape(profile.name)}</span><span>${escape(variant.title)}</span></div>
-<section class="projects">${section('04', 'Selected software projects')}${projects.map((project, index) => `<article class="project ${index === 0 ? 'featured' : ''}">${index === 0 ? '<p class="project-label">Featured / Service business platform</p>' : ''}<h3>${escape(project.name)}</h3><p class="stack">${escape(project.cvStack.join(' · '))}</p>${index === 0 ? '<p>Full-stack management platform for South African service businesses.</p>' : ''}${list(variant.projectOverrides[project.id] ?? project.bullets)}<p class="links">${link(project.href, 'GitHub / ' + project.href.split('/').pop())}${project.liveHref ? link(project.liveHref, 'Live / ' + new URL(project.liveHref).host) : link(project.installerHref, 'Windows installer / JavaPOS 1.0.0')}</p></article>`).join('')}</section>
-<section class="education">${section('05', 'Education & qualifications')}${profile.education.map(credential => `<article><p class="date">${escape(credential.period)}</p><h3>${escape(credential.name)}</h3><p class="qualification-level">${escape(credential.level)}</p><p>${escape(credential.institution)} <span class="separator">/</span> ${link(new URL(credential.certificate, profile.links.cv).href, 'Certificate')}</p></article>`).join('')}</section>
+<div class="page"><div class="continuation">${escape(profile.name)} / ${escape(variant.title)}</div>
+<section class="projects">${section('04', 'Selected software projects')}${projects.map((project, index) => `<article class="project ${index === 0 ? 'featured' : ''}">${index === 0 ? `<p class="project-label">Featured / ${escape(project.label)}</p>` : ''}<h3>${escape(project.name)}</h3><p class="stack">${escape(project.cvStack.join(' · '))}</p>${list(project.bullets)}<p class="links">${[link(project.href, 'GitHub'), project.liveHref ? link(project.liveHref, 'Live Demo') : link(project.installerHref, 'Windows Installer'), link(project.engineeringUrl, 'Engineering Case Study')].join('<span aria-hidden="true">|</span>')}</p></article>`).join('')}</section>
+<section class="education">${section('05', 'Education & qualifications')}${profile.education.map(credential => `<article><p class="date">${escape(credential.period)}</p><h3>${escape(credential.name)}</h3><p>${escape(credential.institution)} <span class="separator">/</span> ${escape(credential.level)} <span class="separator">/</span> ${link(new URL(credential.certificate, profile.links.cv).href, 'Certificate')}</p></article>`).join('')}</section>
 ${footer(2)}</div></main></body></html>\n`;
 }
 

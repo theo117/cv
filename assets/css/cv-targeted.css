@@ -5,6 +5,8 @@
 .experience { font-size: 10pt; }
 .experience .entry { margin-top: 2mm; }
 .experience .earlier { margin-top: 2mm; }
+/* Keep the repeated name/title together in default PDF text extraction. */
+.continuation { display: block; }
 .project ul { margin-top: 1.5mm; }
 .qualification-level { color: var(--muted); font-size: 9pt; margin-top: .5mm; }
 .education h3, .education article:first-of-type h3 { font-size: 11pt; }
