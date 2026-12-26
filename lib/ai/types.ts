@@ -3,7 +3,7 @@ export type ChatTurn = { role: "user" | "assistant"; content: string };
 
 export type ChatRequest = { message: string; history: ChatTurn[] };
 
-export type AiErrorCode = "unavailable" | "timeout" | "rate-limited" | "network" | "empty";
+export type AiErrorCode = "unavailable" | "busy" | "timeout" | "rate-limited" | "rejected" | "network" | "empty";
 
 /**
  * The only contract between the chat UI and an AI service.

@@ -1,13 +1,12 @@
+import { chatEndpoint, isLiveMode } from "./config";
 import { AiClientError } from "./errors";
+import { createHttpClient } from "./http-client";
 import { createMockClient } from "./mock-client";
-import type { AiClient, AiErrorCode, ChatRequest } from "./types";
+import type { AiClient, ChatRequest } from "./types";
 
-/**
- * The single place that chooses an AI service. To go live, return an HTTP client
- * that implements `AiClient` here; no component needs to change.
- * See docs/AI_ASSISTANT.md, "Connecting the FastAPI backend".
- */
+/** The single place that chooses an AI service. See docs/AI_ASSISTANT.md, "Run it". */
 export function createAiClient(): AiClient {
+  if (isLiveMode()) return createHttpClient(chatEndpoint());
   return createMockClient({ allowSimulatedFailures: process.env.NODE_ENV !== "production" });
 }
 
@@ -40,7 +39,7 @@ export async function* streamReply(
   };
 
   let hasText = false;
-  let failure: AiErrorCode | undefined;
+  let failure: AiClientError | undefined;
   try {
     restartTimer();
     for await (const chunk of client.send(request, controller.signal)) {
@@ -51,7 +50,7 @@ export async function* streamReply(
       yield chunk;
     }
   } catch (error) {
-    failure = error instanceof AiClientError ? error.code : "unavailable";
+    failure = error instanceof AiClientError ? error : new AiClientError("unavailable");
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", forwardAbort);
@@ -61,6 +60,6 @@ export async function* streamReply(
 
   if (signal.aborted) return;
   if (timedOut) throw new AiClientError("timeout");
-  if (failure) throw new AiClientError(failure);
+  if (failure) throw failure;
   if (!hasText) throw new AiClientError("empty");
 }
