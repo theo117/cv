@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import ChatWidget from "@/components/ai-assistant/ChatWidget";
+import { isAssistantEnabled } from "@/lib/ai/config";
 import "./globals.css";
+
+const assistantEnabled = isAssistantEnabled(process.env.NEXT_PUBLIC_AI_ASSISTANT_ENABLED, process.env.NODE_ENV);
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cv.teodordev.co.za"),
@@ -64,7 +68,10 @@ export default function RootLayout({
       <head>
         <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {assistantEnabled && <ChatWidget />}
+      </body>
     </html>
   );
 }
