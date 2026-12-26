@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Fragment, memo, type ReactNode, useEffect, useState } from "react";
 import profile from "@/data/professional-profile.json";
 import styles from "./ChatPanel.module.css";
-import { errorText } from "./error-text";
+import { describeError } from "./error-text";
 import TypingIndicator from "./TypingIndicator";
 import type { Message } from "./types";
 
@@ -69,7 +69,7 @@ function CopyButton({ text, onNotice }: { text: string; onNotice: (text: string)
 
 /** Memoised so that streaming re-renders only the message being written. */
 export default memo(function ChatMessage({ message, canRetry, onRetry, onNotice }: Props) {
-  const { id, role, content, status, error } = message;
+  const { id, role, content, status } = message;
   if (role === "user") {
     return <li className={styles.question}><span className={styles.srOnly}>You asked: </span>{content}</li>;
   }
@@ -82,7 +82,7 @@ export default memo(function ChatMessage({ message, canRetry, onRetry, onNotice 
       {status === "stopped" && <p className={styles.note}>{content ? "Stopped before the end." : "Stopped."}</p>}
       {status === "failed" && (
         <div className={styles.failure}>
-          <p>{errorText[error ?? "unavailable"]}</p>
+          <p>{describeError(message)}</p>
           <p>
             I&apos;m currently unavailable, but you can still explore Theodore&apos;s <Link href="/#work">projects</Link>,{" "}
             <a href={profile.links.cvDownload} download>download his CV</a> or{" "}

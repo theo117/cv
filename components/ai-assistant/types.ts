@@ -6,4 +6,5 @@ export type Message = ChatTurn & {
   id: number;
   status: MessageStatus;
   error?: AiErrorCode;
+  retryAfter?: number;
 };

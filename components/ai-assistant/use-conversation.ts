@@ -9,7 +9,7 @@ type Action =
   | { type: "ask"; id: number; content: string }
   | { type: "retry"; id: number }
   | { type: "append"; id: number; text: string }
-  | { type: "finish"; id: number; status: MessageStatus; error?: AiErrorCode }
+  | { type: "finish"; id: number; status: MessageStatus; error?: AiErrorCode; retryAfter?: number }
   | { type: "clear" };
 
 const HISTORY_LIMIT = 10;
@@ -30,7 +30,7 @@ function reducer(messages: Message[], action: Action): Message[] {
         ? { ...message, content: message.content + action.text, status: "streaming" } : message);
     case "finish":
       return messages.map(message => message.id === action.id
-        ? { ...message, status: action.status, error: action.error } : message);
+        ? { ...message, status: action.status, error: action.error, retryAfter: action.retryAfter } : message);
     case "clear":
       return [];
   }
@@ -72,7 +72,7 @@ export function useConversation(onReply: () => void) {
     request.current = controller;
     setBusy(true);
     let status: MessageStatus = "complete";
-    let error: AiErrorCode | undefined;
+    let failure: AiClientError | undefined;
     try {
       for await (const text of streamReply(client, { message, history }, { signal: controller.signal })) {
         dispatch({ type: "append", id, text });
@@ -80,9 +80,9 @@ export function useConversation(onReply: () => void) {
       if (controller.signal.aborted) status = "stopped";
     } catch (reason) {
       status = "failed";
-      error = reason instanceof AiClientError ? reason.code : "unavailable";
+      failure = reason instanceof AiClientError ? reason : new AiClientError("unavailable");
     }
-    dispatch({ type: "finish", id, status, error });
+    dispatch({ type: "finish", id, status, error: failure?.code, retryAfter: failure?.retryAfter });
     // "New conversation" may already have started another request.
     if (request.current === controller) {
       request.current = null;

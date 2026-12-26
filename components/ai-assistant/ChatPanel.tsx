@@ -7,7 +7,8 @@ import ChatInput from "./ChatInput";
 import ChatMessage from "./ChatMessage";
 import SuggestedQuestions from "./SuggestedQuestions";
 import styles from "./ChatPanel.module.css";
-import { errorText } from "./error-text";
+import { describeError } from "./error-text";
+import type { Message } from "./types";
 import { useConversation } from "./use-conversation";
 import { FULL_SCREEN, useMediaQuery } from "./use-media-query";
 import { useStickToBottom } from "./use-stick-to-bottom";
@@ -163,23 +164,26 @@ export default function ChatPanel({ open, onHide, onReply, launcher }: ChatPanel
 
       <ChatInput ref={input} busy={busy} onSend={submit} onStop={stopReply} />
       <p className={styles.disclaimer}>
-        {mode === "demo" && "Demo mode: prepared answers, not live AI. "}
+        {mode === "demo"
+          ? "Demo mode: prepared answers, not live AI. "
+          : "Your questions are sent to Theodore’s server to be answered. "}
         Responses may contain mistakes. You can verify information in the{" "}
         <a href={profile.links.cvDownload} download>CV</a>.
       </p>
 
       {/* Announce whole replies; reading out every streamed word would be unusable. */}
       <div className={styles.srOnly} role="status">
-        {latest?.role === "assistant" && <ReplyStatus status={latest.status} text={latest.content} error={latest.error} />}
+        {latest?.role === "assistant" && <ReplyStatus message={latest} />}
       </div>
       <div className={styles.srOnly} role="status">{notice}</div>
     </div>
   );
 }
 
-function ReplyStatus({ status, text, error }: { status: string; text: string; error?: keyof typeof errorText }) {
+function ReplyStatus({ message }: { message: Message }) {
+  const { status, content } = message;
   if (status === "waiting" || status === "streaming") return "Preparing a reply.";
   if (status === "stopped") return "Reply stopped.";
-  if (status === "failed") return errorText[error ?? "unavailable"];
-  return `Assistant replied: ${text}`;
+  if (status === "failed") return describeError(message);
+  return `Assistant replied: ${content}`;
 }
