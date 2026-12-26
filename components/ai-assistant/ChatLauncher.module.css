@@ -1,0 +1,54 @@
+/*
+ * Colours, fonts and the 2px corner come from the tokens and conventions in
+ * app/globals.css, which also switches off every animation and transition when
+ * the visitor prefers reduced motion.
+ */
+
+.launcher {
+  --size: 48px;
+  position: fixed;
+  right: calc(24px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--size);
+  padding: 0 18px 0 16px;
+  border: 1px solid #ffffff2e;
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .45s cubic-bezier(.2,.65,.2,1), opacity .25s, border-color .25s, background .25s;
+}
+.launcher svg { color: var(--accent); }
+.launcher:hover { border-color: var(--accent); background: var(--raised); }
+.launcher:focus-visible { outline-offset: 3px; }
+/* Lift clear of a page link resting in the same corner. */
+.launcher[data-raised="true"] { transform: translateY(-76px); }
+.launcher[data-open="true"] { opacity: 0; visibility: hidden; }
+.launcher[data-status="ready"] { border-color: var(--accent); }
+
+@media (max-width: 767px) {
+  .launcher {
+    --size: 52px;
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    justify-content: center;
+    width: var(--size);
+    padding: 0;
+    border-radius: 50%;
+  }
+  /* The label stays available to screen readers. */
+  .launcherLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* An error has to be readable, not only announced. */
+  .launcher[data-status="error"] { width: auto; padding: 0 18px; border-radius: 2px; }
+  .launcher[data-status="error"] .launcherLabel { position: static; width: auto; height: auto; clip-path: none; }
+}
+
+@media print {
+  .launcher { display: none; }
+}
