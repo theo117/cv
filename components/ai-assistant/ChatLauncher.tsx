@@ -12,26 +12,31 @@ const labels: Record<LauncherStatus, string> = {
   ready: "Reply ready",
 };
 
-/** Existing links that rest in the launcher's corner at the top and end of a page. */
-const KEEP_CLEAR = ".hero-bottom .round-link, footer a:last-child";
+/** The footer link that rests in the launcher's corner at the end of a page. */
+const KEEP_CLEAR = "footer a:last-child";
+/** The hero has its own button for the assistant, so the launcher waits until it has gone. */
+const HERO_BUTTON = "[data-assistant-entry]";
 
-/** True while one of those links is in the bottom strip of the window. */
-function useCornerOccupied() {
+/** True while a match is in the window, or in the part of it left by `rootMargin`. */
+function useInWindow(selector: string, rootMargin = "0px") {
   const pathname = usePathname();
-  const [occupied, setOccupied] = useState(false);
+  const [inWindow, setInWindow] = useState(false);
   useEffect(() => {
-    const inStrip = new Set<Element>();
+    const visible = new Set<Element>();
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.isIntersecting) inStrip.add(entry.target);
-        else inStrip.delete(entry.target);
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
       }
-      setOccupied(inStrip.size > 0);
-    }, { rootMargin: "-88% 0px 0px 0px" });
-    document.querySelectorAll(KEEP_CLEAR).forEach(element => observer.observe(element));
-    return () => observer.disconnect();
-  }, [pathname]);
-  return occupied;
+      setInWindow(visible.size > 0);
+    }, { rootMargin });
+    document.querySelectorAll(selector).forEach(element => observer.observe(element));
+    return () => {
+      observer.disconnect();
+      setInWindow(false);
+    };
+  }, [pathname, selector, rootMargin]);
+  return inWindow;
 }
 
 type Props = {
@@ -43,7 +48,8 @@ type Props = {
 };
 
 export default function ChatLauncher({ ref, open, status, onOpen, onPreload }: Props) {
-  const raised = useCornerOccupied();
+  const raised = useInWindow(KEEP_CLEAR, "-88% 0px 0px 0px");
+  const heroButton = useInWindow(HERO_BUTTON);
   const label = labels[status];
   return (
     <button
@@ -52,6 +58,7 @@ export default function ChatLauncher({ ref, open, status, onOpen, onPreload }: P
       className={styles.launcher}
       data-open={open}
       data-raised={raised}
+      data-waiting={heroButton && status === "idle"}
       data-status={status}
       aria-label={status === "idle" ? undefined : `Ask Theo AI: ${label}`}
       aria-haspopup="dialog"

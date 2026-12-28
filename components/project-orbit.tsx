@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useProjectRing } from "./use-project-ring";
 
 type OrbitProject = {
   number: string;
@@ -11,16 +12,22 @@ type OrbitProject = {
   image: string;
 };
 
-/** Scroll-driven perspective gallery inspired by the supplied Imersion reference. */
+/** Projects appear twice around the ring; the second set is for sight and pointer only. */
+const COPIES = 2;
+
+/**
+ * A ring of project screenshots that turns with the page, by dragging or with the
+ * buttons, and the viewer that opens from it. Visitors who prefer reduced motion
+ * get a plain sideways list instead.
+ */
 export default function ProjectOrbit({ projects, children }: { projects: readonly OrbitProject[]; children: ReactNode }) {
   const scene = useRef<HTMLDivElement>(null);
+  const { active, controls } = useProjectRing(scene, projects.length);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const root = scene.current!;
     const dialog = root.querySelector<HTMLDialogElement>("dialog")!;
     const panels = Array.from(dialog.querySelectorAll<HTMLElement>("[data-project-panel]"));
-    const cells = Array.from(root.querySelectorAll<HTMLElement>(".project-orbit-cell"));
     const selectors = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-select-project]"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let selected = -1;
@@ -29,48 +36,6 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
     let opener: HTMLElement | null = null;
     let previousOverflow = "";
     let reveal: gsap.core.Timeline | undefined;
-    let focusRing: ((index: number) => void) | undefined;
-    let restoreRing: (() => void) | undefined;
-    const media = gsap.matchMedia();
-    media.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
-      const ring = root.querySelector<HTMLElement>(".project-orbit-ring")!;
-      const driver = { angle: 40 };
-      let scrollAngle = 40;
-      const position = () => {
-        const radius = Math.max(240, ring.offsetWidth / 2 / Math.tan(Math.PI / Math.max(cells.length, 4)) * 1.85);
-        cells.forEach((cell, index) => {
-          cell.style.transform = `rotateY(${index * 360 / cells.length}deg) translateZ(${radius}px)`;
-        });
-        gsap.set(ring, { xPercent: -50, yPercent: -50, z: -radius, rotationX: 4, rotationZ: 3 });
-      };
-      position();
-      const render = () => { gsap.set(ring, { rotationY: driver.angle }); };
-      render();
-      const follow = () => gsap.to(driver, { angle: scrollAngle, duration: 1.2, ease: "power3.out", overwrite: true, onUpdate: render });
-      const trigger = ScrollTrigger.create({
-        trigger: root, start: "top bottom", end: "bottom top",
-        onRefreshInit: position,
-        onUpdate: self => {
-          scrollAngle = 40 - self.progress * 300;
-          if (!dialog.open && !root.contains(document.activeElement)) follow();
-        },
-      });
-      focusRing = index => {
-        const base = -index * 360 / cells.length;
-        const nearest = base + Math.round((driver.angle - base) / 360) * 360;
-        gsap.to(driver, { angle: nearest, duration: 1.45, ease: "power3.out", overwrite: true, onUpdate: render });
-      };
-      restoreRing = () => { follow(); };
-      return () => {
-        trigger.kill();
-
-        gsap.killTweensOf(driver);
-        gsap.set(ring, { clearProps: "all" });
-        cells.forEach(cell => cell.style.removeProperty("transform"));
-        focusRing = undefined;
-        restoreRing = undefined;
-      };
-    });
     const pauseVideos = () => dialog.querySelectorAll("video").forEach(video => video.pause());
     const enter = (index: number) => {
       selected = index;
@@ -81,7 +46,7 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
       panel.querySelector("h3")!.id = `viewer-${projects[index].number}-title`;
       const title = panel.querySelector("h3");
       const description = panel.querySelector(".project-summary");
-      const details = panel.querySelectorAll(".project-facts > div, .stack-label, .tags li, .project-links a");
+      const details = panel.querySelectorAll(".project-facts > div, .tags li, .project-links a");
       const image = panel.querySelector(".project-visual");
       gsap.set(panel, { opacity: 1, y: 0 });
       reveal = gsap.timeline();
@@ -99,8 +64,7 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
     const select = (index: number) => {
       if (closing || (requested === index && dialog.open)) return;
       requested = index;
-      focusRing?.(index);
-      gsap.to(cells, { opacity: i => i === index ? 1 : .22, duration: reduced.matches ? .15 : .65, overwrite: true });
+      controls.current.show(index);
       reveal?.kill();
       if (!dialog.open) {
         opener = document.activeElement as HTMLElement;
@@ -133,9 +97,7 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
         requested = selected = -1;
         closing = false;
         opener?.focus({ preventScroll: true });
-        restoreRing?.();
-      } }).to(dialog, { opacity: 0, duration: reduced.matches ? .15 : .5 })
-        .to(cells, { opacity: 1, duration: reduced.matches ? .15 : .65, overwrite: true }, 0);
+      } }).to(dialog, { opacity: 0, duration: reduced.matches ? .15 : .5 });
     };
     const click = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
@@ -144,47 +106,53 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
       if (target.closest("[data-close-project]") || target === dialog) close();
     };
     const cancel = (event: Event) => { event.preventDefault(); close(); };
-    const focus = (event: FocusEvent) => {
-      const index = cells.indexOf(event.target as HTMLElement);
-      if (index >= 0 && !dialog.open) focusRing?.(index);
-    };
-    const blur = (event: FocusEvent) => {
-      if (!root.contains(event.relatedTarget as Node | null) && !dialog.open) restoreRing?.();
-    };
     root.addEventListener("click", click);
-    root.addEventListener("focusin", focus);
-    root.addEventListener("focusout", blur);
     dialog.addEventListener("cancel", cancel);
     return () => {
       reveal?.kill();
-      gsap.killTweensOf([dialog, ...cells]);
+      gsap.killTweensOf(dialog);
       if (dialog.open) { dialog.close(); document.body.style.overflow = previousOverflow; }
       root.removeEventListener("click", click);
-      root.removeEventListener("focusin", focus);
-      root.removeEventListener("focusout", blur);
       dialog.removeEventListener("cancel", cancel);
-      media.revert();
     };
-  }, [projects]);
+  }, [projects, controls]);
 
   return (
     <div className="project-orbit" ref={scene} role="region" aria-label="Project image gallery">
-      <div className="project-orbit-ring">
-        {projects.map((project, index) => (
-          <a className="project-orbit-cell" key={project.number}
-            data-select-project={index} aria-haspopup="dialog" href={`#project-${project.number}`} aria-label={`View ${project.name} project details`}>
-            <div className="project-orbit-card">
-              <div className="project-orbit-face">
-                <Image src={project.image} alt={`${project.name} application screenshot`} fill
-                  sizes="(max-width: 900px) 80vw, 50vw" unoptimized />
-              </div>
-              <div className="project-orbit-face project-orbit-back" aria-hidden="true">
-                <Image src={project.image} alt="" fill sizes="50vw" unoptimized />
-              </div>
-            </div>
-            <span className="project-orbit-caption"><span>{project.number}</span>{project.name}</span>
-          </a>
-        ))}
+      <div className="project-orbit-stage">
+        <div className="project-orbit-ring">
+          {Array.from({ length: COPIES }, (_, copy) => projects.map((project, index) => {
+            const faces = (
+              <>
+                <div className="project-orbit-card">
+                  <div className="project-orbit-face">
+                    <Image src={project.image} alt={copy ? "" : `${project.name} application screenshot`} fill
+                      sizes="(max-width: 900px) 80vw, 50vw" unoptimized />
+                  </div>
+                  <div className="project-orbit-face project-orbit-back" aria-hidden="true">
+                    <Image src={project.image} alt="" fill sizes="50vw" unoptimized />
+                  </div>
+                </div>
+                <span className="project-orbit-caption"><span>{project.number}</span>{project.name}</span>
+              </>
+            );
+            return copy ? (
+              <div className="project-orbit-cell project-orbit-copy" key={`${copy}-${project.number}`} data-select-project={index} aria-hidden="true">{faces}</div>
+            ) : (
+              <a className="project-orbit-cell" key={project.number} data-select-project={index} aria-haspopup="dialog"
+                href={`#project-${project.number}`} aria-label={`View ${project.name} project details`}>{faces}</a>
+            );
+          }))}
+        </div>
+      </div>
+      <div className="project-orbit-controls shell">
+        <button type="button" onClick={() => controls.current.turn(-1)} aria-label="Previous project"><ArrowLeft size={20} aria-hidden="true" /></button>
+        <button type="button" className="project-orbit-current" data-select-project={active} aria-haspopup="dialog">
+          <span>{projects[active].number} / {String(projects.length).padStart(2, "0")}</span>
+          <strong key={active}>{projects[active].name}</strong>
+          <span className="project-orbit-open">View details</span>
+        </button>
+        <button type="button" onClick={() => controls.current.turn(1)} aria-label="Next project"><ArrowRight size={20} aria-hidden="true" /></button>
       </div>
       <dialog className="project-viewer" aria-label="Project details">
         <div className="project-viewer-shell">

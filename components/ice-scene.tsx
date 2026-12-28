@@ -1,5 +1,6 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const motionQuery = "(prefers-reduced-motion: no-preference)";
@@ -16,6 +17,19 @@ const serverMotion = () => false;
 const sceneDocument = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio landscape</title><link rel="icon" href="data:,"><style>html,body,#scene{margin:0;width:100%;height:100%;overflow:hidden;background:#a0a5b1}canvas{display:block}body{pointer-events:none}</style></head>
 <body><div id="scene"></div><script type="module" src="/igloo/scene.js"></script></body></html>`;
+
+/**
+ * Page scroll to scene progress, both 0 to 1. The igloo gets the first part, the
+ * empty mist between the chapters passes quickly, and the ice sculpture then
+ * holds the centre of the window before the page moves on.
+ */
+const pacing = [[0, 0], [.4, .55], [.6, .9], [.78, 1], [1, 1]] as const;
+function sceneProgress(scroll: number) {
+  const next = Math.max(1, pacing.findIndex(([position]) => position >= scroll));
+  const [x0, y0] = pacing[next - 1];
+  const [x1, y1] = pacing[next];
+  return y0 + (y1 - y0) * (scroll - x0) / (x1 - x0);
+}
 
 /** Isolate the supplied production renderer; React owns content and page navigation. */
 export default function IceScene() {
@@ -43,7 +57,6 @@ export default function IceScene() {
     let ready = false;
     let progress = 0;
     let previous = 0;
-    let lastUpdate = 0;
     let lastSent = "";
 
     const sendState = (force = false) => {
@@ -85,23 +98,18 @@ export default function IceScene() {
 
     const render = (now: number) => {
       animation = requestAnimationFrame(render);
-      // Match the renderer's 30 fps budget, including on high-refresh displays.
-      const elapsed = now - lastUpdate;
-      const interval = 1000 / 30;
-      if (elapsed < interval) return;
-      lastUpdate = now - (elapsed % interval);
       const delta = Math.min((now - previous) / 1000, .08);
       previous = now;
       if (ready && visible && !document.hidden) {
         const bounds = sequence.getBoundingClientRect();
         if (!sequence.dataset.animated && bounds.top >= -12) sequence.dataset.animated = "true";
         if (!pauseRef.current && !reduced.matches && sequence.dataset.animated) {
-          const target = Math.max(0, Math.min(-bounds.top / Math.max(1, bounds.height - element.clientHeight), 1));
+          const target = sceneProgress(Math.max(0, Math.min(-bounds.top / Math.max(1, bounds.height - element.clientHeight), 1)));
           progress += (target - progress) * (1 - Math.exp(-delta * 9));
         }
         const current = reduced.matches ? 0 : progress;
         sequence.style.setProperty("--scene-progress", current.toFixed(4));
-        sequence.dataset.scene = current < .3 ? "landscape" : current > .77 ? "ice" : "transition";
+        sequence.dataset.scene = current < .55 ? "landscape" : current > .9 ? "ice" : "transition";
       }
       if (ready && visible && !document.hidden) sendState();
     };
@@ -162,8 +170,8 @@ export default function IceScene() {
           aria-pressed={paused}
           aria-label={paused ? "Resume scene animation" : "Pause scene animation"}
         >
-          <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
-          {paused ? "Resume motion" : "Pause motion"}
+          {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+          <span>{paused ? "Resume motion" : "Pause motion"}</span>
         </button>
       )}
     </div>

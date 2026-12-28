@@ -57,11 +57,23 @@ user is still near the opening, so a slow load does not move already-visible CV
 content. A rendered WebP poster is visible immediately and remains as the fallback
 without WebGL2, during loading, or if the scene fails. No loading gate blocks the CV.
 
-Render targets are capped at 900,000 pixels and a maximum DPR of 1; the renderer's
-ticker is capped at 30 fps. Offscreen/hidden states stop drawing. Pause freezes
+Scroll maps to the scene through the `pacing` table in `components/ice-scene.tsx`:
+the empty mist between the chapters passes quickly and the ice sculpture holds the
+centre for the last fifth. The name leaves as the igloo dissolves; the skills arrive
+beside the ice.
+
+`public/igloo/scene.js` measures the frames actually drawn and picks a quality level:
+up to 75 fps at 900,000 pixels to begin with, 1,700,000 pixels (DPR up to 1.5) where
+the device has room, or a steady 30 fps where it does not. Offscreen/hidden states stop drawing. Pause freezes
 progress and rendering. Reduced motion removes the pinned interval and renders a
 static opening landscape. Pointer movement is forwarded only while active and
 unpaused. Preserve visible focus, skip navigation, mobile layouts, and readable text.
+
+The project ring (`components/use-project-ring.ts`) follows page scroll and rests on
+whole projects. Dragging, swiping, its buttons or keyboard focus take over until it
+leaves the window. It holds each project twice so that eight cards read as a ring;
+the second set is hidden from assistive technology. Reduced motion gets a plain
+sideways list, or on small screens the project list alone.
 
 ## Scope and maintenance
 

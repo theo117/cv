@@ -13,16 +13,21 @@ import { useConversation } from "./use-conversation";
 import { FULL_SCREEN, useMediaQuery } from "./use-media-query";
 import { useStickToBottom } from "./use-stick-to-bottom";
 
+/** A question asked from the page. A new id means it has not been asked yet. */
+export type Prompt = { id: number; text: string };
+
 export type ChatPanelProps = {
   open: boolean;
   onHide: () => void;
   onReply: () => void;
-  launcher: RefObject<HTMLButtonElement | null>;
+  /** Whatever opened the panel; focus goes back to it. */
+  opener: RefObject<HTMLElement | null>;
+  prompt: Prompt | null;
 };
 
 const FOCUSABLE = "a[href], button:not(:disabled), textarea";
 
-export default function ChatPanel({ open, onHide, onReply, launcher }: ChatPanelProps) {
+export default function ChatPanel({ open, onHide, onReply, opener, prompt }: ChatPanelProps) {
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const { mode, messages, busy, ask, retry, stop, clear } = useConversation(onReply);
@@ -38,10 +43,10 @@ export default function ChatPanel({ open, onHide, onReply, launcher }: ChatPanel
 
   useEffect(() => {
     if (!open) return;
-    const returnTo = launcher.current;
+    const returnTo = opener.current;
     focusPanel();
     return () => returnTo?.focus({ preventScroll: true });
-  }, [open, launcher, focusPanel]);
+  }, [open, opener, focusPanel]);
 
   // Full screen: hold the page still and fit the area above the on-screen keyboard.
   useEffect(() => {
@@ -78,6 +83,17 @@ export default function ChatPanel({ open, onHide, onReply, launcher }: ChatPanel
     focusPanel();
     return true;
   }
+
+  // Deferred, so that a development remount does not cancel the request it starts.
+  const handledPrompt = useRef(0);
+  useEffect(() => {
+    if (!open || !prompt || handledPrompt.current === prompt.id) return;
+    const timer = setTimeout(() => {
+      handledPrompt.current = prompt.id;
+      submit(prompt.text);
+    });
+    return () => clearTimeout(timer);
+  });
 
   // These buttons disappear or become disabled when used, so focus moves first.
   const tryAgain = useCallback((id: number) => { retry(id); focusPanel(); }, [retry, focusPanel]);

@@ -4,6 +4,8 @@ import ProjectVideo from "./project-video";
 import ProjectOrbit from "./project-orbit";
 import IceScene from "./ice-scene";
 import PortfolioMotion from "./portfolio-motion";
+import { AskTheoButton, AskTheoPrompts } from "./ai-assistant/AskTheo";
+import { isAssistantEnabled } from "@/lib/ai/config";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -14,49 +16,51 @@ import {
   MapPin,
   Menu,
   Phone,
+  Plus,
 } from "lucide-react";
 
 const { links, projects, experience: journey, skills: capabilities, education } = profile;
 
-function ProjectDetails({ project, index, viewer = false }: { project: (typeof projects)[number]; index: number; viewer?: boolean }) {
+const assistantEnabled = isAssistantEnabled(process.env.NEXT_PUBLIC_AI_ASSISTANT_ENABLED, process.env.NODE_ENV);
+
+type Project = (typeof projects)[number];
+
+function ProjectFacts({ project }: { project: Project }) {
+  return (
+    <dl className="project-facts">
+      <div>
+        <dt>The problem</dt>
+        <dd>{project.problem}</dd>
+      </div>
+      <div>
+        <dt>The implementation</dt>
+        <dd>{project.impact}</dd>
+      </div>
+      <div>
+        <dt>Engineering note</dt>
+        <dd>{project.lesson}</dd>
+      </div>
+    </dl>
+  );
+}
+
+/** The viewer shows every fact; the page keeps them one click away. */
+function ProjectDetails({ project, viewer = false }: { project: Project; viewer?: boolean }) {
   return (
     <article
-      className={`project ${index % 2 === 0 ? "featured-project" : "compact-project"}`}
+      className="project"
       data-reveal={viewer ? undefined : ""}
       id={`${viewer ? "viewer" : "project"}-${project.number}`}
-      key={project.name}
     >
       <div className="project-visual">
-        <div className="project-label">
-          <span className="project-identity">
-            <span className="project-number">{project.number}</span> / {project.label}
-          </span>
-          <span>{"installerHref" in project ? "Desktop" : "Web application"}</span>
-        </div>
         <ProjectVideo src={project.video} name={project.name} />
       </div>
       <div className="project-copy">
+        <p className="project-label">{project.label}</p>
         <h3>{project.name}</h3>
         <p className="project-summary">{project.summary}</p>
-        <dl className="project-facts">
-          <div>
-            <dt>The problem</dt>
-            <dd>{project.problem}</dd>
-          </div>
-          <div>
-            <dt>The implementation</dt>
-            <dd>{project.impact}</dd>
-          </div>
-          <div className="engineering-note">
-            <dt>Engineering note</dt>
-            <dd>{project.lesson}</dd>
-          </div>
-        </dl>
-        <p className="stack-label">Stack</p>
-        <ul
-          className="tags"
-          aria-label={`${project.name} technologies`}
-        >
+        {viewer && <ProjectFacts project={project} />}
+        <ul className="tags" aria-label={`${project.name} technologies`}>
           {project.stack.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -65,27 +69,26 @@ function ProjectDetails({ project, index, viewer = false }: { project: (typeof p
           <a className="project-engineering-link" href={projectEngineeringPaths[project.id]}>
             Explore the engineering <ArrowUpRight size={16} />
           </a>
-          <a href={project.href} target="_blank" rel="noreferrer">
-            GitHub <ArrowUpRight size={16} />
-          </a>
           {"liveHref" in project && (
-            <a
-              href={project.liveHref}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href={project.liveHref} target="_blank" rel="noreferrer">
               Live demo <ArrowUpRight size={16} />
             </a>
           )}
           {"installerHref" in project && (
             <a href={project.installerHref}>
-              Download Windows installer <Download size={16} />
+              Windows installer <Download size={16} />
             </a>
           )}
-          <a href={links.email}>
-            Request a walkthrough <ArrowUpRight size={16} />
+          <a href={project.href} target="_blank" rel="noreferrer">
+            GitHub <ArrowUpRight size={16} />
           </a>
         </div>
+        {!viewer && (
+          <details className="project-more">
+            <summary>How I built it <Plus size={18} aria-hidden="true" /></summary>
+            <ProjectFacts project={project} />
+          </details>
+        )}
       </div>
     </article>
   );
@@ -131,15 +134,22 @@ export default function Portfolio() {
         <div className="hero-sequence" data-scene="landscape">
         <section className="hero" aria-labelledby="hero-title">
           <IceScene />
-          <div className="hero-top shell">
-            <p className="hero-role">{profile.headline}<br /><span>{profile.location}</span></p>
-          </div>
           <div className="hero-title-wrap shell">
-            <h1 id="hero-title"><span>Theodore</span><span>Nelson<span className="name-period">.</span></span></h1>
+            <h1 id="hero-title"><span>Theodore</span><span>Nelson.</span></h1>
+            <p className="hero-role">{profile.headline}<span>{profile.location}</span></p>
+          </div>
+          {/* Joins the ice sculpture; repeats the sentence below it, so it is decorative. */}
+          <div className="hero-chapter shell" aria-hidden="true">
+            <p>Java and<br />Spring Boot.</p>
+            <p>React and<br />Next.js.</p>
           </div>
           <div className="hero-bottom shell">
             <p>Java and Spring Boot. React and Next.js.<br />Web and desktop projects, with source code.</p>
-            <a className="round-link" href="#work">Explore my work <span><ArrowDown size={18} /></span></a>
+            <div className="hero-actions">
+              <a className="button button-light" href="#work">Explore my work <ArrowDown size={18} aria-hidden="true" /></a>
+              {assistantEnabled && <AskTheoButton />}
+            </div>
+            <span className="scroll-cue" aria-hidden="true">Scroll</span>
           </div>
         </section>
         </div>
@@ -153,6 +163,8 @@ export default function Portfolio() {
           </div>
         </section>
 
+        {assistantEnabled && <div className="shell"><AskTheoPrompts /></div>}
+
         <section className="work-section shell section" id="work">
           <div className="section-heading" data-reveal>
             <div>
@@ -165,20 +177,16 @@ export default function Portfolio() {
               Source code, demos and technical details.
             </p>
           </div>
-          <nav className="project-index" aria-label="Direct project links">
-            <a href="#project-list">Skip to project list <ArrowDown size={15} /></a>
-            {projects.map(project => <a key={project.number} href={`#project-${project.number}`}>{project.name} <ArrowUpRight size={15} /></a>)}
-          </nav>
           <ProjectOrbit projects={projects.map(({ number, name, image }) => ({ number, name, image }))}>
-            {projects.map((project, index) => (
+            {projects.map((project) => (
               <div key={project.number} data-project-panel={project.number} hidden>
-                <ProjectDetails project={project} index={index} viewer />
+                <ProjectDetails project={project} viewer />
               </div>
             ))}
           </ProjectOrbit>
           <div className="projects" id="project-list">
-            {projects.map((project, index) => (
-              <ProjectDetails key={project.number} project={project} index={index} />
+            {projects.map((project) => (
+              <ProjectDetails key={project.number} project={project} />
             ))}
           </div>
         </section>
@@ -202,7 +210,7 @@ export default function Portfolio() {
               </a>
             </div>
             <div className="timeline">
-              {journey.map((item, index) => (
+              {journey.map((item) => (
                 <article
                   className="experience-item" data-reveal
                   data-current={item.current || undefined}
@@ -210,16 +218,14 @@ export default function Portfolio() {
                 >
                   <div className="experience-meta">
                     <span>{item.period} · {item.location}</span>
-                    <span>
-                      {index < 2 ? item.type : "IT support"}
-                    </span>
+                    <span>{item.type}</span>
                   </div>
                   <h3>{item.role}</h3>
                   <p className="company">
                     {item.company}
                     {item.current && <span className="current">Current</span>}
                   </p>
-                  {item.bullets.length > 1 ? <ul className="experience-bullets">{item.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul> : <p>{item.bullets[0]}</p>}
+                  <ul className="experience-bullets">{item.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>
                 </article>
               ))}
             </div>
@@ -227,7 +233,7 @@ export default function Portfolio() {
         </section>
 
         <section className="about-section shell section" id="about">
-          <div className="section-heading" data-reveal>
+          <div className="about-layout" data-reveal>
             <div>
               <p className="eyebrow">About & skills</p>
               <h2>
@@ -236,8 +242,6 @@ export default function Portfolio() {
                 <em>Learning from feedback.</em>
               </h2>
             </div>
-          </div>
-          <div className="about-layout" data-reveal>
             <div className="about-copy">
               <p>
                 I&apos;m a junior software developer based in Pretoria with a
@@ -264,18 +268,15 @@ export default function Portfolio() {
                 them.
               </p>
             </div>
-            <div className="capabilities">
-              {capabilities.map((group, index) => (
-                <div className="capability" key={group.title}>
-                  <span className="capability-number">0{index + 1}</span>
-                  <div>
-                    <h3>{group.title}</h3>
-                    <p>{group.detail}</p>
-                    <p className="capability-tools">{group.items.join(" · ")}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          </div>
+          <div className="skills" data-reveal>
+            {capabilities.map((group) => (
+              <div className="skill" key={group.title}>
+                <h3>{group.title}</h3>
+                <p>{group.detail}</p>
+                <ul className="tags">{group.items.map(item => <li key={item}>{item}</li>)}</ul>
+              </div>
+            ))}
           </div>
           <div className="qualifications" data-reveal>
             <div>

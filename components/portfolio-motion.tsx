@@ -33,12 +33,39 @@ export default function PortfolioMotion() {
                     observer.unobserve(entry.target);
                 }
             });
-        }, { threshold: .08 });
+        }, { rootMargin: "0px 0px 12% 0px" });
         elements.forEach(element => { element.classList.add("will-reveal"); observer.observe(element); });
         const onChange = () => { if (reduced.matches)
             elements.forEach(element => element.classList.remove("will-reveal")); };
         reduced.addEventListener("change", onChange);
         return () => { observer.disconnect(); reduced.removeEventListener("change", onChange); elements.forEach(element => element.classList.remove("will-reveal")); };
+    }, []);
+    // The header stays in reach: clear while the scene fills the window, solid
+    // from the moment its text starts to scroll away underneath.
+    useEffect(() => {
+        const header = document.querySelector<HTMLElement>(".topbar");
+        const opening = document.querySelector(".hero-sequence");
+        if (!header || !opening) return;
+        const surface = new IntersectionObserver(([entry]) => {
+            header.dataset.surface = entry.isIntersecting ? "scene" : "solid";
+        }, { rootMargin: "-98% 0px 0px 0px" });
+        surface.observe(opening);
+
+        const links = Array.from(header.querySelectorAll<HTMLAnchorElement>("nav a"));
+        const reading = new IntersectionObserver(entries => {
+            entries.forEach(({ target, isIntersecting }) => {
+                links.filter(link => link.hash === `#${target.id}`).forEach(link => {
+                    if (isIntersecting) link.setAttribute("aria-current", "true");
+                    else link.removeAttribute("aria-current");
+                });
+            });
+        }, { rootMargin: "-45% 0px -54% 0px" });
+        document.querySelectorAll("main section[id]").forEach(section => reading.observe(section));
+        return () => {
+            surface.disconnect();
+            reading.disconnect();
+            delete header.dataset.surface;
+        };
     }, []);
     return null;
 }
