@@ -69,6 +69,8 @@ page still downloads about 2 KB (gzipped) of unused launcher code.
 app/layout.tsx
   ChatWidget            open or closed, loads the panel, contains crashes
     ChatLauncher        the floating button
+    AskTheo             the hero button and in-page questions; opens the panel
+                        through the event in lib/ai/open-assistant.ts
     ChatPanel           loaded on first use
       ChatHeader        new conversation, minimise, close
       ChatMessage       one question or reply
@@ -196,7 +198,8 @@ environment, with the public address as the base URL. The proxy is not needed th
 ## Accessibility
 
 - Opening moves focus to the input, or to the panel on touch devices so that the
-  keyboard does not cover it. Closing returns focus to the launcher.
+  keyboard does not cover it. Closing returns focus to the button that
+  opened it.
 - Escape closes the panel. On small screens, where the panel covers the page, Tab
   stays inside it. On larger screens the page remains usable alongside it.
 - Screen readers hear each reply once, when it is complete.
@@ -209,8 +212,9 @@ environment, with the public address as the base URL. The proxy is not needed th
   code download on first use, starting when the pointer or focus reaches the button.
 - `ChatMessage` is memoised, so streaming re-renders one message, not all of them.
 - The launcher uses `position: fixed` and moves with `transform`, so it causes no
-  layout shift. It lifts when "Explore my work" or the last footer link would be
-  underneath it. An `IntersectionObserver` detects that without a scroll listener.
+  layout shift. It stays hidden while the hero's own button is on screen, and lifts
+  when the last footer link would be underneath it. An `IntersectionObserver` detects
+  both without a scroll listener.
 
 ## Tests
 

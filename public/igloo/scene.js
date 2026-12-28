@@ -12,6 +12,46 @@ let api;
 let latest = { progress: 0, active: true, paused: false, reduced: false };
 let staticFrame = '';
 
+// Quality follows what this device can actually draw. Everyone starts in the
+// middle; a level changes only after two poor or two excellent samples in a row,
+// and a level that proved too heavy is not tried again.
+const LEVELS = [
+  { fps: 30, pixels: 900000, ratio: 1 },
+  { fps: 75, pixels: 900000, ratio: 1 },
+  { fps: 75, pixels: 1700000, ratio: 1.5 },
+];
+const SAMPLE_MS = 1200;
+let level = 1;
+let ceiling = 2;
+let streak = 0;
+let sample = null;
+
+function setLevel(value) {
+  level = value;
+  streak = 0;
+  api.setFrameRate(LEVELS[level].fps);
+  api.setPixelBudget(LEVELS[level].pixels, LEVELS[level].ratio);
+}
+
+function measure() {
+  const drawing = latest.active && !latest.paused && !latest.reduced && !document.hidden;
+  const previous = sample;
+  sample = drawing ? { time: performance.now(), frame: api.getState().frame } : null;
+  if (!previous || !sample || level === 0) return;
+  const fps = (sample.frame - previous.frame) * 1000 / (sample.time - previous.time);
+  const poor = fps < (level === 2 ? 50 : 38);
+  const excellent = fps > 56 && level < ceiling;
+  streak = poor ? Math.min(streak, 0) - 1 : excellent ? Math.max(streak, 0) + 1 : 0;
+  if (streak <= -2) {
+    ceiling = level - 1;
+    setLevel(level - 1);
+    sample = null;
+  } else if (streak >= 2) {
+    setLevel(level + 1);
+    sample = null;
+  }
+}
+
 function update() {
   if (!api) return;
   const progress = latest.reduced ? 0 : latest.progress;
@@ -61,7 +101,9 @@ if (supportsWebGL2()) {
     createPortfolioExperience(document.querySelector('#scene'))
   ).then(result => {
     api = result;
+    setLevel(level);
     update();
+    setInterval(measure, SAMPLE_MS);
     requestAnimationFrame(() => requestAnimationFrame(() => send('ready')));
   }).catch(error => {
     console.error('Portfolio scene failed', error);
@@ -70,4 +112,4 @@ if (supportsWebGL2()) {
 } else send('error', { message: 'WebGL2 unavailable.' });
 
 // Read-only diagnostics for integration verification; no engine internals exposed.
-export function getSceneState() { return { ...latest, renderer: api?.getState() }; }
+export function getSceneState() { return { ...latest, level, renderer: api?.getState() }; }

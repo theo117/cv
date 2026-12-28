@@ -9695,8 +9695,9 @@ export async function createPortfolioExperience(container) {
   Ei.create('entry_ease_3','M0,0 C0.272,0 0.472,0.454 0.496,0.496 0.66,0.79 0.685,1 1,1',{precision:2});
   Ei.create('igloo_ease_1','M0,0 C0.662,0.073 0.047,1 1,1',{precision:2});
   // Bound render-target memory; the original full-screen app allocated more.
-  const pixelRatio=Math.min(devicePixelRatio||1,1,Math.sqrt(900000/(innerWidth*innerHeight)));
-  re.ticker.fps(30);
+  // The host raises or lowers both limits to suit the device; see scene.js.
+  const pixelRatioFor=(budget,limit)=>Math.min(devicePixelRatio||1,limit,Math.sqrt(budget/(innerWidth*innerHeight)));
+  const pixelRatio=pixelRatioFor(900000,1);
   await he.init({canvasCnt:container,relativePath:'igloo',fingers:2,audioContext:false,contextMenu:false,DPR:pixelRatio,adaptiveDPR:false,shadowMap:true,shadowMapType:ly});
   const controller=new jF();await controller.ready;
   const landscape=controller.scrollComposers[0].passes[0].scene;
@@ -9721,6 +9722,12 @@ export async function createPortfolioExperience(container) {
     setActive(value){portfolioRenderBudget=value?-1:0;Q.emit('webgl_render_active',!!value);},
     renderOnce(){portfolioRenderBudget=1;Q.emit('webgl_render_active',true);},
     getState(){return {active:he.active&&portfolioRenderBudget!==0,progress,frame:Fe.frame};},
+    // A cap just above 60 lets every frame through on 60 Hz and alternate ones on 120/144 Hz.
+    setFrameRate(value){re.ticker.fps(value);},
+    setPixelBudget(budget,limit){
+      const multiplier=pixelRatioFor(budget,limit)/pixelRatio;
+      if(Math.abs(he.currentDPR/he.initialDPR-multiplier)>.02)he.setDPRMultiplier(multiplier);
+    },
     setPointer(x,y){Q.emit('touch_move',{position01:new H(x,y),position11:new H(x*2-1,y*2-1),delta01:new H(),delta11:new H()});},
     dispose(){Q.emit('webgl_render_active',false);he.dispose({renderer:true,input:true,audioContext:false});}
   };
