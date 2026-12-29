@@ -2,7 +2,7 @@ import profile from "@/data/professional-profile.json";
 import { projectEngineeringPaths } from "@/data/project-engineering-links";
 import ProjectVideo from "./project-video";
 import ProjectOrbit from "./project-orbit";
-import IceScene from "./ice-scene";
+import RequestScene from "./request-scene";
 import PortfolioMotion from "./portfolio-motion";
 import { AskTheoButton, AskTheoPrompts } from "./ai-assistant/AskTheo";
 import { isAssistantEnabled } from "@/lib/ai/config";
@@ -131,14 +131,14 @@ export default function Portfolio() {
 
       <PortfolioMotion />
       <main id="main" tabIndex={-1}>
-        <div className="hero-sequence" data-scene="landscape">
+        <div className="hero-sequence">
         <section className="hero" aria-labelledby="hero-title">
-          <IceScene />
+          <RequestScene />
           <div className="hero-title-wrap shell">
             <h1 id="hero-title"><span>Theodore</span><span>Nelson.</span></h1>
             <p className="hero-role">{profile.headline}<span>{profile.location}</span></p>
           </div>
-          {/* Joins the ice sculpture; repeats the sentence below it, so it is decorative. */}
+          {/* Joins the end of the scene; repeats the sentence below it, so it is decorative. */}
           <div className="hero-chapter shell" aria-hidden="true">
             <p>Java and<br />Spring Boot.</p>
             <p>React and<br />Next.js.</p>

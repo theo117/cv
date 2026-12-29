@@ -6,8 +6,7 @@ const compat = new FlatCompat({
 });
 
 const config = [
-  // Captured, minified third-party renderer; maintained via the preparation script.
-  { ignores: [".next/**", "out/**", "next-env.d.ts", "public/igloo/assets/**"] },
+  { ignores: [".next/**", "out/**", "next-env.d.ts"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 

@@ -180,15 +180,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible,video:focus-visible {
 .topbar[data-surface="solid"] a[aria-current] { color: var(--accent); }
 .mobile-nav { display: none; }
 
-/* Opening: two chapters in one native scroll sequence; no wheel or touch interception. */
+/* Opening: the hero stays put while native scrolling plays components/request-scene.tsx.
+   The extra height is set here, not by script, so nothing moves when the page loads. */
 .hero-sequence { --scene-progress: 0; position: relative; }
-.hero-sequence[data-animated="true"] { height: 260svh; }
-.hero { position: sticky; top: 0; height: 100svh; min-height: 540px; isolation: isolate; background: #a0a5b1; }
-.hero::after { content: ""; position: absolute; inset: 50% 0 0; z-index: -1; background: linear-gradient(transparent, #0f1820d9); pointer-events: none; }
-.ice-scene { position: absolute; inset: 0; z-index: -1; }
-.ice-fallback { position: absolute; inset: 0; z-index: -1; background: #a0a5b1 url('/igloo/poster.webp') center / cover no-repeat; }
-.igloo-renderer { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity 1s; }
-.ice-scene[data-status="ready"] .igloo-renderer { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) { .hero-sequence { height: 340svh; } }
+.hero { position: sticky; top: 0; height: 100svh; min-height: 540px; isolation: isolate; background: #b4bac4; }
+.hero::after { content: ""; position: absolute; inset: 62% 0 0; z-index: -1; background: linear-gradient(transparent, #0f1820d9); pointer-events: none; }
 .motion-toggle {
   position: absolute;
   top: 100px;
@@ -208,15 +205,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,video:focus-visible {
 }
 .motion-toggle:hover { background: #111a21d9; }
 .hero-title-wrap { position: absolute; inset: 116px 0 auto; color: var(--scene-ink); pointer-events: none; }
-/* The words change with the scene: identity over the landscape, skills beside the ice. */
+/* The words change with the scene: identity first, skills once the request has returned. */
 .hero-title-wrap, .hero-bottom > p {
-  --leave: clamp(0, calc((var(--scene-progress) - .5) * 6), 1);
+  --leave: clamp(0, calc((var(--scene-progress) - .04) * 12), 1);
   opacity: calc(1 - var(--leave));
   transform: translateY(calc(var(--leave) * -40px));
 }
-.hero-chapter { display: none; }
-.hero-sequence[data-animated="true"] .hero-chapter {
-  --arrive: clamp(0, calc((var(--scene-progress) - .88) * 10), 1);
+.hero-chapter {
+  --arrive: clamp(0, calc((var(--scene-progress) - .88) * 14), 1);
   position: absolute;
   inset: 36% 0 auto;
   display: flex;
@@ -233,8 +229,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,video:focus-visible {
 .hero-chapter p { transform: translateX(calc((var(--arrive) - 1) * 56px)); }
 .hero-chapter p + p { text-align: right; transform: translateX(calc((1 - var(--arrive)) * 56px)); }
 /* Invites the first scroll, then fills to show how far the sequence has run. */
-.scroll-cue { display: none; }
-.hero-sequence[data-animated="true"] .scroll-cue {
+.scroll-cue {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -392,7 +387,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 .footer-name span { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
 
 /* Content remains readable without JavaScript. Reveal is opt-in after hydration. */
-.will-reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.65,.2,1); }
+.will-reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.65,.2,1); }
 .will-reveal.is-visible { opacity: 1; transform: none; }
 
 @media (max-width: 1000px) {
@@ -413,11 +408,9 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
   .mobile-nav nav { position: absolute; top: 68px; right: calc(-1 * var(--gutter)); left: calc(-1 * var(--gutter)); display: flex; flex-direction: column; padding: 10px var(--gutter); border-bottom: 1px solid var(--line); background: #10181d; color: var(--ink); box-shadow: 0 15px 50px #0008; }
   .mobile-nav nav a { padding: 13px 0; font-size: 17px; }
   .mobile-nav nav a + a { border-top: 1px solid var(--line); }
-  /* The still poster is cropped tighter than the live scene: keep the title readable. */
-  .ice-fallback { background-image: linear-gradient(#b0b5c0 24%, #b0b5c000 46%), url('/igloo/poster.webp'); }
   .hero-title-wrap { top: 94px; }
-  .hero-sequence[data-animated="true"] .hero-chapter { inset: auto 0 104px; color: #fff; }
-  .hero-sequence[data-animated="true"] .scroll-cue { font-size: 0; gap: 0; }
+  .hero-chapter { inset: auto 0 104px; color: #fff; }
+  .scroll-cue { font-size: 0; gap: 0; }
   .scroll-cue::after { height: 48px; }
   .motion-toggle { top: 88px; justify-content: center; width: 44px; padding: 0; }
   /* The button keeps its accessible name. */
@@ -457,7 +450,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .will-reveal { opacity: 1; transform: none; }
   .motion-toggle { display: none; }
-  .hero-sequence[data-animated="true"] { height: auto; }
+  .hero-chapter, .scroll-cue { display: none; }
   .hero { position: relative; }
   .hero-title-wrap, .hero-bottom > p { opacity: 1; transform: none; }
 }
@@ -490,9 +483,13 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 .project-orbit-cell:hover .project-orbit-face { border-color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The ring stays in view while the page scrolls past it, one stretch per project. */
+  .project-orbit { --stage: clamp(300px, 55vh, 600px); }
+  .project-orbit-track { height: calc(var(--stage) + 68px + var(--projects) * 45svh); }
+  .project-orbit-pin { position: sticky; top: max(84px, calc((100svh + 76px - var(--stage) - 68px) / 2)); }
   .project-orbit-stage {
     position: relative;
-    height: clamp(300px, 55vh, 600px);
+    height: var(--stage);
     overflow: clip;
     perspective: 1500px;
     background: radial-gradient(ellipse 46% 40% at 50% 74%, #1b2e35, transparent);
@@ -532,7 +529,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 }
 @keyframes project-name { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 767px) {
-  .project-orbit-stage { height: min(74vw, 52vh); }
+  .project-orbit { --stage: min(74vw, 52vh); }
   .project-orbit-ring { width: 66vw; }
   .project-orbit-controls { gap: 8px; }
   .project-orbit-controls .project-orbit-current { flex: 1; justify-content: center; padding: 0 12px; text-align: center; }
