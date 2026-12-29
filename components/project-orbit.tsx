@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useProjectRing } from "./use-project-ring";
@@ -119,40 +119,44 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
 
   return (
     <div className="project-orbit" ref={scene} role="region" aria-label="Project image gallery">
-      <div className="project-orbit-stage">
-        <div className="project-orbit-ring">
-          {Array.from({ length: COPIES }, (_, copy) => projects.map((project, index) => {
-            const faces = (
-              <>
-                <div className="project-orbit-card">
-                  <div className="project-orbit-face">
-                    <Image src={project.image} alt={copy ? "" : `${project.name} application screenshot`} fill
-                      sizes="(max-width: 900px) 80vw, 50vw" unoptimized />
-                  </div>
-                  <div className="project-orbit-face project-orbit-back" aria-hidden="true">
-                    <Image src={project.image} alt="" fill sizes="50vw" unoptimized />
-                  </div>
-                </div>
-                <span className="project-orbit-caption"><span>{project.number}</span>{project.name}</span>
-              </>
-            );
-            return copy ? (
-              <div className="project-orbit-cell project-orbit-copy" key={`${copy}-${project.number}`} data-select-project={index} aria-hidden="true">{faces}</div>
-            ) : (
-              <a className="project-orbit-cell" key={project.number} data-select-project={index} aria-haspopup="dialog"
-                href={`#project-${project.number}`} aria-label={`View ${project.name} project details`}>{faces}</a>
-            );
-          }))}
+      <div className="project-orbit-track" style={{ "--projects": projects.length } as CSSProperties}>
+        <div className="project-orbit-pin">
+          <div className="project-orbit-stage">
+            <div className="project-orbit-ring">
+              {Array.from({ length: COPIES }, (_, copy) => projects.map((project, index) => {
+                const faces = (
+                  <>
+                    <div className="project-orbit-card">
+                      <div className="project-orbit-face">
+                        <Image src={project.image} alt={copy ? "" : `${project.name} application screenshot`} fill
+                          sizes="(max-width: 900px) 80vw, 50vw" unoptimized />
+                      </div>
+                      <div className="project-orbit-face project-orbit-back" aria-hidden="true">
+                        <Image src={project.image} alt="" fill sizes="50vw" unoptimized />
+                      </div>
+                    </div>
+                    <span className="project-orbit-caption"><span>{project.number}</span>{project.name}</span>
+                  </>
+                );
+                return copy ? (
+                  <div className="project-orbit-cell project-orbit-copy" key={`${copy}-${project.number}`} data-select-project={index} aria-hidden="true">{faces}</div>
+                ) : (
+                  <a className="project-orbit-cell" key={project.number} data-select-project={index} aria-haspopup="dialog"
+                    href={`#project-${project.number}`} aria-label={`View ${project.name} project details`}>{faces}</a>
+                );
+              }))}
+            </div>
+          </div>
+          <div className="project-orbit-controls shell">
+            <button type="button" onClick={() => controls.current.turn(-1)} aria-label="Previous project"><ArrowLeft size={20} aria-hidden="true" /></button>
+            <button type="button" className="project-orbit-current" data-select-project={active} aria-haspopup="dialog">
+              <span>{projects[active].number} / {String(projects.length).padStart(2, "0")}</span>
+              <strong key={active}>{projects[active].name}</strong>
+              <span className="project-orbit-open">View details</span>
+            </button>
+            <button type="button" onClick={() => controls.current.turn(1)} aria-label="Next project"><ArrowRight size={20} aria-hidden="true" /></button>
+          </div>
         </div>
-      </div>
-      <div className="project-orbit-controls shell">
-        <button type="button" onClick={() => controls.current.turn(-1)} aria-label="Previous project"><ArrowLeft size={20} aria-hidden="true" /></button>
-        <button type="button" className="project-orbit-current" data-select-project={active} aria-haspopup="dialog">
-          <span>{projects[active].number} / {String(projects.length).padStart(2, "0")}</span>
-          <strong key={active}>{projects[active].name}</strong>
-          <span className="project-orbit-open">View details</span>
-        </button>
-        <button type="button" onClick={() => controls.current.turn(1)} aria-label="Next project"><ArrowRight size={20} aria-hidden="true" /></button>
       </div>
       <dialog className="project-viewer" aria-label="Project details">
         <div className="project-viewer-shell">
