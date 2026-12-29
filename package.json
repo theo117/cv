@@ -12,7 +12,7 @@
     "cv:validate": "node scripts/validate-cvs.mjs",
     "engineering:validate": "node scripts/validate-engineering.mjs",
     "ai:proxy": "node scripts/ai-proxy.mjs",
-    "test": "node --test tests/engineering-content.test.mjs tests/ai-assistant.test.mjs tests/ai-http-client.test.mjs tests/ai-proxy.test.mjs"
+    "test": "node --test tests/engineering-content.test.mjs tests/ai-assistant.test.mjs tests/ai-http-client.test.mjs tests/ai-proxy.test.mjs tests/request-scene.test.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.23.12",

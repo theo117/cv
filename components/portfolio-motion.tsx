@@ -26,6 +26,8 @@ export default function PortfolioMotion() {
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
         if (reduced.matches)
             return;
+        // Starts once a tenth of the window is past the element's top edge, so the
+        // movement is seen. Anything already scrolled past counts as seen.
         const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -33,8 +35,13 @@ export default function PortfolioMotion() {
                     observer.unobserve(entry.target);
                 }
             });
-        }, { rootMargin: "0px 0px 12% 0px" });
-        elements.forEach(element => { element.classList.add("will-reveal"); observer.observe(element); });
+        }, { rootMargin: "100000px 0px -10% 0px" });
+        elements.forEach(element => {
+            // Never hide what the visitor is already looking at.
+            if (element.getBoundingClientRect().top < window.innerHeight) return;
+            element.classList.add("will-reveal");
+            observer.observe(element);
+        });
         const onChange = () => { if (reduced.matches)
             elements.forEach(element => element.classList.remove("will-reveal")); };
         reduced.addEventListener("change", onChange);

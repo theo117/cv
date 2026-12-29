@@ -9,12 +9,8 @@ const DRAG_THRESHOLD = 6;
 /** Spring stiffness; damping is set so that the ring settles without overshooting. */
 const STIFFNESS = 46;
 
-/** Lingers on each whole number, so scrolling rests on projects rather than between them. */
-function dwell(value: number) {
-  const base = Math.floor(value);
-  const t = clamp((value - base - .2) / .6, 0, 1);
-  return base + t * t * (3 - 2 * t);
-}
+/** How far the front card turns with the scroll before the next one takes over, in cards. */
+const PLAY = .24;
 
 type Controls = {
   /** Turn by a number of cards. */
@@ -25,9 +21,9 @@ type Controls = {
 
 /**
  * Turns the project ring. Position is measured in cards: 0 has the first card in
- * front, 1 the second. Page scroll drives it until the visitor takes over by
- * dragging, using the buttons or tabbing to a card; scrolling takes over again
- * once the ring has left the window.
+ * front, 1 the second. The ring is pinned while the page scrolls through one
+ * stretch per project. Dragging, the buttons and tabbing to a card add an offset
+ * to that, so scrolling always carries on from the card in front.
  *
  * The ring holds every project more than once, so that it has enough cards to
  * read as a ring. Positions that differ by `count` therefore look the same.
@@ -37,6 +33,8 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
   const controls = useRef<Controls>({ turn: () => {}, show: () => {} });
 
   useEffect(() => {
+    const track = root.current!.querySelector<HTMLElement>(".project-orbit-track")!;
+    const pin = track.querySelector<HTMLElement>(".project-orbit-pin")!;
     const media = gsap.matchMedia();
     media.add(motionQuery, () => {
       const stage = root.current!.querySelector<HTMLElement>(".project-orbit-stage")!;
@@ -47,7 +45,7 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
       let position = 0;
       let target = 0;
       let velocity = 0;
-      let manual = false;
+      let offset = 0;
       let visible = false;
       let radius = 0;
       let front = 0;
@@ -57,11 +55,19 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
 
       const measure = () => { radius = ring.offsetWidth / 2 / Math.tan(Math.PI / cells.length) * 1.14; };
 
-      const scrollPosition = () => {
-        const bounds = stage.getBoundingClientRect();
-        const centre = (bounds.top + bounds.height / 2) / window.innerHeight;
-        return dwell(clamp((.8 - centre) / .52, 0, 1) * (count - 1));
+      /** Scroll through the track, from -.5 to count - .5, so each project has an equal share. */
+      const scrolled = () => {
+        const travelled = pin.getBoundingClientRect().top - track.getBoundingClientRect().top;
+        return travelled / Math.max(1, track.offsetHeight - pin.offsetHeight) * count - .5;
       };
+      const scrolledCard = () => clamp(Math.round(scrolled()), 0, count - 1);
+      /** The card in front by scrolling, turned a little to show that the page is moving. */
+      const scrollPosition = () => {
+        const card = scrolledCard();
+        return card + clamp(scrolled() - card, card ? -.5 : 0, card < count - 1 ? .5 : 0) * PLAY;
+      };
+      /** Bring a card to the front, and let scrolling continue from there. */
+      const goTo = (card: number) => { offset = card - scrolledCard(); };
 
       const render = () => {
         // Leans into a fast turn, and follows the pointer slightly.
@@ -85,7 +91,7 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
       const tick = (_time: number, elapsed: number) => {
         const delta = Math.min(elapsed / 1000, .05);
         if (!drag?.moved) {
-          if (!manual) target = scrollPosition();
+          target = scrollPosition() + offset;
           // Two half steps keep the spring stable at low frame rates.
           for (let step = 0; step < 2; step += 1) {
             velocity += ((target - position) * STIFFNESS - velocity * 2 * Math.sqrt(STIFFNESS)) * delta / 2;
@@ -101,9 +107,8 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
         if (entry.isIntersecting === visible) return;
         visible = entry.isIntersecting;
         if (visible) {
-          // Hand control back to scrolling from the equivalent, nearest position.
-          manual = false;
-          position -= Math.round((position - scrollPosition()) / count) * count;
+          // Start from the nearest equivalent position, not from where it was left.
+          position = target = scrollPosition() + offset;
           velocity = 0;
           gsap.ticker.add(tick);
         } else {
@@ -133,7 +138,6 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
           drag.moved = true;
           drag.startX = event.clientX;
           drag.startPosition = position;
-          manual = true;
           stage.setPointerCapture(event.pointerId);
           stage.dataset.dragging = "true";
         }
@@ -150,7 +154,7 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
         if (drag.moved) {
           // A pause before letting go means the visitor has finished aiming.
           velocity = event.timeStamp - drag.lastTime > 80 ? 0 : clamp(drag.speed, -8, 8);
-          target = Math.round(position + clamp(velocity * .22, -2, 2));
+          goTo(Math.round(position + clamp(velocity * .22, -2, 2)));
           delete stage.dataset.dragging;
           // The click that ends a drag must not open the card underneath it.
           const swallow = (click: MouseEvent) => { click.preventDefault(); click.stopPropagation(); };
@@ -169,13 +173,11 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
 
       controls.current = {
         turn(cards) {
-          target = Math.round(manual ? target : position) + cards;
-          manual = true;
+          goTo(Math.round(target) + cards);
         },
         show(card, exact = false) {
           const period = exact ? cells.length : count;
-          target = card + Math.round((position - card) / period) * period;
-          manual = true;
+          goTo(card + Math.round((position - card) / period) * period);
         },
       };
 

@@ -1,0 +1,132 @@
+/*
+ * The opening scene. Lengths follow --panel, the width of one panel; positions
+ * come from request-scene.data.ts in the same unit. Colours use the tokens in
+ * app/globals.css.
+ */
+
+.scene {
+  --panel: min(35vw, 62svh, 540px);
+  /* How far right of centre the scene sits while text is on its left. */
+  --shift: 17vw;
+  --intro: 3.5vw;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 55% at 66% 40%, #dfe6ea, transparent),
+    linear-gradient(#a9afba, #b4bac4 48%, #8b929e);
+}
+.view { position: absolute; inset: 0; perspective: calc(var(--panel) * 2.8); perspective-origin: 50% 46%; }
+.world { position: absolute; top: 49%; left: 50%; transform-style: preserve-3d; will-change: transform; }
+
+/* A grid gives the camera something to move over. */
+.floor {
+  --size: calc(var(--panel) * 7);
+  position: absolute;
+  top: calc(var(--panel) * .4);
+  left: calc(var(--panel) * 1.3 - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  margin-top: calc(var(--size) / -2);
+  background:
+    repeating-linear-gradient(90deg, #1b263138 0 1px, transparent 1px calc(var(--panel) / 4)),
+    repeating-linear-gradient(#1b263138 0 1px, transparent 1px calc(var(--panel) / 4));
+  mask-image: radial-gradient(closest-side, #000 25%, transparent);
+  transform: translateZ(calc(var(--panel) * -1.15)) rotateX(90deg);
+}
+
+.panel {
+  position: absolute;
+  top: calc(var(--panel) * -.36);
+  left: calc(var(--panel) / -2);
+  display: flex;
+  flex-direction: column;
+  width: var(--panel);
+  height: calc(var(--panel) * .72);
+  overflow: hidden;
+  border: 1px solid #b6dce559;
+  border-radius: 4px;
+  background: linear-gradient(150deg, var(--raised), var(--paper) 75%);
+  box-shadow: 0 calc(var(--panel) * .06) calc(var(--panel) * .12) #0c151b59;
+  color: var(--ink);
+  font-size: calc(var(--panel) / 32);
+  line-height: 1.5;
+  transform: translate3d(calc(var(--panel) * var(--x)), 0, calc(var(--panel) * var(--z)));
+}
+.panel::after { content: ""; position: absolute; inset: 0; background: #b0b7c1; opacity: var(--mist); }
+.bar {
+  display: flex;
+  justify-content: space-between;
+  padding: .8em 1.4em;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: .86em;
+}
+.bar span + span { color: var(--accent); }
+
+.form { display: grid; gap: .8em; padding: 1.3em 1.4em 0; }
+.form p { display: grid; grid-template-columns: 5.5em 1fr; align-items: center; }
+.form span { color: var(--muted); }
+.form b { padding: .5em .9em; border: 1px solid var(--line); border-radius: 2px; background: #080c0f80; font-weight: 400; }
+.send { display: flex; align-items: center; gap: 1.2em; margin-top: auto; padding: 0 1.4em 1.4em; }
+.submit { padding: .6em 1.2em; border-radius: 2px; background: var(--accent); color: var(--accent-on); font-weight: 500; white-space: nowrap; }
+.status { display: grid; font-family: var(--mono); font-size: .86em; color: var(--accent); white-space: nowrap; }
+.status > span { display: flex; align-items: center; gap: .5em; grid-area: 1 / 1; opacity: 0; }
+.status svg, .checks svg { width: 1.2em; height: 1.2em; }
+
+.code { margin: 0; padding: 1.3em 1.4em; font: .82em/1.75 var(--mono); color: #c3cdd2; opacity: .55; }
+.code b { font-weight: 400; color: var(--accent); }
+.checks { display: grid; gap: .45em; margin: auto 0 0; padding: 1em 1.4em 1.3em; border-top: 1px solid var(--line); list-style: none; }
+.checks li { display: flex; align-items: center; gap: .7em; opacity: .3; }
+.checks svg { color: var(--accent); }
+
+.table { padding: .8em 1.4em 0; }
+.table p { display: grid; grid-template-columns: 2.6em 1.3fr 1fr 1fr; padding: .6em .5em; border-bottom: 1px solid var(--line); }
+.table b { font: .86em var(--mono); color: var(--muted); }
+.table .row { background: var(--accent); color: var(--accent-on); font-weight: 500; opacity: 0; }
+.foot { margin-top: auto; padding: 0 1.9em 1.4em; font: .86em var(--mono); color: var(--accent); }
+
+/* A line from one panel to the next, with a light that runs along it. */
+.link {
+  position: absolute;
+  top: calc(var(--panel) * .12);
+  left: 0;
+  width: calc(var(--panel) * var(--length));
+  height: calc(var(--panel) * .016);
+  overflow: hidden;
+  background: #1b263159;
+  transform: translate3d(calc(var(--panel) * var(--x)), 0, calc(var(--panel) * var(--z))) rotateY(var(--angle));
+  transform-origin: 0 50%;
+}
+.link i { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #fff 45% 55%, transparent); transform: translateX(-100%); }
+
+.captions { position: absolute; inset: 0; }
+.captions p {
+  position: absolute;
+  top: 34%;
+  left: 0;
+  width: min(29vw, 440px);
+  color: var(--scene-ink);
+  font-size: clamp(27px, 3.1vw, 50px);
+  font-weight: 500;
+  letter-spacing: -.05em;
+  line-height: 1.06;
+  text-wrap: balance;
+  opacity: 0;
+}
+.captions span { display: block; margin-top: 18px; font-size: clamp(15px, 1.2vw, 18px); font-weight: 450; letter-spacing: 0; line-height: 1.5; }
+
+@media (max-width: 767px) {
+  .scene { --panel: min(80vw, 46svh); --shift: 0px; --intro: calc(var(--panel) * .52); background: linear-gradient(#b4bac4, #c3c9d1 42%, #8b929e); }
+  .world { top: 57%; }
+  .panel { font-size: calc(var(--panel) / 27); }
+  .code { font-size: .72em; }
+  .captions p { top: 94px; right: 56px; width: auto; }
+  .captions span { margin-top: 10px; }
+}
+
+/* The still picture shows the finished request. */
+@media (prefers-reduced-motion: reduce) {
+  .checks li, .code, .table .row, .status > span + span { opacity: 1; }
+}
