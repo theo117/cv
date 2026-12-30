@@ -44,7 +44,7 @@ export function Architecture({ diagram, study, index }: { diagram: ArchitectureD
             }
             const labelX = relational ? lane : (sx + ex) / 2;
             const labelY = relational ? to.y - 22 : sameRow ? sy - 12 - (labelLines.length - 1) * 14 : midY - 10;
-            return <g key={edgeIndex}><path d={path} fill="none" stroke="var(--line)" strokeWidth="2" markerEnd={`url(#${prefix}-arrow)`} />{edge.label ? <text x={labelX} y={labelY} textAnchor="middle" className="eng-edge-label">{labelLines.map((line, i) => <tspan key={i} x={labelX} dy={i ? 14 : 0}>{line}</tspan>)}</text> : null}</g>;
+            return <g key={edgeIndex}><path d={path} pathLength={1} fill="none" stroke="var(--line)" strokeWidth="2" markerEnd={`url(#${prefix}-arrow)`} />{edge.label ? <text x={labelX} y={labelY} textAnchor="middle" className="eng-edge-label">{labelLines.map((line, i) => <tspan key={i} x={labelX} dy={i ? 14 : 0}>{line}</tspan>)}</text> : null}</g>;
           })}
           {diagram.nodes.map(node => {
             const { x, y } = position(node.id);

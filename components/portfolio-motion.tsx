@@ -24,31 +24,33 @@ export default function PortfolioMotion() {
     useEffect(() => {
         const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-        if (reduced.matches)
-            return;
-        // Starts once a tenth of the window is past the element's top edge, so the
-        // movement is seen. Anything already scrolled past counts as seen.
+        // Animate only on first entry. A jump link, focus change or restored page
+        // must never leave a section invisible while waiting for the observer.
         const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                observer.unobserve(entry.target);
+                if (!entry.target.matches(":focus-within") && entry.boundingClientRect.top > 0) {
                     entry.target.classList.add("is-visible");
-                    observer.unobserve(entry.target);
                 }
-            });
-        }, { rootMargin: "100000px 0px -10% 0px" });
-        elements.forEach(element => {
-            // Never hide what the visitor is already looking at.
-            if (element.getBoundingClientRect().top < window.innerHeight) return;
-            element.classList.add("will-reveal");
-            observer.observe(element);
+            }
         });
-        const onChange = () => { if (reduced.matches)
-            elements.forEach(element => element.classList.remove("will-reveal")); };
-        reduced.addEventListener("change", onChange);
-        return () => { observer.disconnect(); reduced.removeEventListener("change", onChange); elements.forEach(element => element.classList.remove("will-reveal")); };
+        const observe = () => {
+            observer.disconnect();
+            elements.forEach(element => {
+                if (reduced.matches) element.classList.remove("is-visible");
+                else if (element.getBoundingClientRect().top >= window.innerHeight) observer.observe(element);
+            });
+        };
+        observe();
+        reduced.addEventListener("change", observe);
+        return () => {
+            observer.disconnect();
+            reduced.removeEventListener("change", observe);
+            elements.forEach(element => element.classList.remove("is-visible"));
+        };
     }, []);
-    // The header stays in reach: clear while the scene fills the window, solid
-    // from the moment its text starts to scroll away underneath.
+    // Switch the header surface as the opening scrolls out of view.
     useEffect(() => {
         const header = document.querySelector<HTMLElement>(".topbar");
         const opening = document.querySelector(".hero-sequence");

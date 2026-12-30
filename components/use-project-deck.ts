@@ -1,34 +1,24 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { cardDistance, cardPose } from "./project-deck.data";
 
 const motionQuery = "(prefers-reduced-motion: no-preference)";
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(value, high));
 
 /** How far the pointer must travel before a press counts as a drag, in pixels. */
 const DRAG_THRESHOLD = 6;
-/** Spring stiffness; damping is set so that the ring settles without overshooting. */
-const STIFFNESS = 46;
-
-/** How far the front card turns with the scroll before the next one takes over, in cards. */
-const PLAY = .24;
+/** A short, slightly underdamped catch when a card is released. */
+const STIFFNESS = 150;
+const DAMPING = 21;
 
 type Controls = {
-  /** Turn by a number of cards. */
   turn: (cards: number) => void;
-  /** Bring a project, or one exact card, to the front. */
-  show: (card: number, exact?: boolean) => void;
+  show: (card: number) => void;
 };
 
-/**
- * Turns the project ring. Position is measured in cards: 0 has the first card in
- * front, 1 the second. The ring is pinned while the page scrolls through one
- * stretch per project. Dragging, the buttons and tabbing to a card add an offset
- * to that, so scrolling always carries on from the card in front.
- *
- * The ring holds every project more than once, so that it has enough cards to
- * read as a ring. Positions that differ by `count` therefore look the same.
- */
-export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: number) {
+/** Scroll advances a fan of cards. Buttons, focus and dragging offset its
+ * position without ever changing the document's scroll position. */
+export function useProjectDeck(root: RefObject<HTMLDivElement | null>, count: number) {
   const [active, setActive] = useState(0);
   const controls = useRef<Controls>({ turn: () => {}, show: () => {} });
 
@@ -38,66 +28,74 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
     const media = gsap.matchMedia();
     media.add(motionQuery, () => {
       const stage = root.current!.querySelector<HTMLElement>(".project-orbit-stage")!;
-      const ring = stage.querySelector<HTMLElement>(".project-orbit-ring")!;
-      const cells = Array.from(ring.querySelectorAll<HTMLElement>(".project-orbit-cell"));
-      const angle = 360 / cells.length;
+      const deck = stage.querySelector<HTMLElement>(".project-orbit-deck")!;
+      const cells = Array.from(deck.querySelectorAll<HTMLElement>(".project-orbit-cell"));
       const opening = { spread: 0 };
       let position = 0;
       let target = 0;
       let velocity = 0;
       let offset = 0;
+      let handoff = 0;
       let visible = false;
-      let radius = 0;
-      let front = 0;
+      let front = -1;
       const pointer = { x: 0, y: 0 };
       const tilt = { x: 0, y: 0 };
       let drag: { id: number; startX: number; startPosition: number; lastX: number; lastTime: number; speed: number; moved: boolean } | null = null;
 
-      const measure = () => { radius = ring.offsetWidth / 2 / Math.tan(Math.PI / cells.length) * 1.14; };
-
-      /** Scroll through the track, from -.5 to count - .5, so each project has an equal share. */
+      // Give each project a short rest in the centre of its stretch of scroll.
       const scrolled = () => {
         const travelled = pin.getBoundingClientRect().top - track.getBoundingClientRect().top;
-        return travelled / Math.max(1, track.offsetHeight - pin.offsetHeight) * count - .5;
+        const raw = travelled / Math.max(1, track.offsetHeight - pin.offsetHeight) * count - .5;
+        const card = clamp(Math.floor(raw), 0, count - 1);
+        const t = clamp((raw - card - .2) / .6, 0, 1);
+        return Math.min(count - 1, card + t * t * (3 - 2 * t));
       };
-      const scrolledCard = () => clamp(Math.round(scrolled()), 0, count - 1);
-      /** The card in front by scrolling, turned a little to show that the page is moving. */
-      const scrollPosition = () => {
-        const card = scrolledCard();
-        return card + clamp(scrolled() - card, card ? -.5 : 0, card < count - 1 ? .5 : 0) * PLAY;
+      // A press in the middle of a transition still selects a whole card.
+      // Blend out that fractional correction as scrolling reaches the next rest.
+      const scrollTarget = () => {
+        const scroll = scrolled();
+        const correction = Math.round(handoff) - handoff;
+        const remaining = Math.max(0, Math.abs(correction) - Math.abs(scroll - handoff));
+        return scroll + offset + Math.sign(correction) * remaining;
       };
-      /** Bring a card to the front, and let scrolling continue from there. */
-      const goTo = (card: number) => { offset = card - scrolledCard(); };
+      const goTo = (card: number) => {
+        handoff = scrolled();
+        offset = card - Math.round(handoff);
+        target = card;
+      };
 
       const render = () => {
-        // Leans into a fast turn, and follows the pointer slightly.
-        const lean = clamp(velocity * .9, -5, 5);
-        const pitch = -5 - tilt.y * 3;
-        const size = radius * (.45 + .55 * opening.spread);
-        const lift = radius * Math.sin(pitch * Math.PI / 180);
-        const turn = -(position - (1 - opening.spread) * 1.6) * angle + tilt.x * 4;
-        ring.style.transform = `translate(-50%, -50%) translate3d(0, ${lift.toFixed(1)}px, ${(-size).toFixed(1)}px) rotateZ(${lean.toFixed(2)}deg) rotateX(${pitch.toFixed(2)}deg) rotateY(${turn.toFixed(3)}deg)`;
-        ring.style.opacity = opening.spread.toFixed(3);
+        const { spread } = opening;
+        const lean = clamp(velocity * .75, -4, 4);
+        deck.style.transform = `translate(-50%, -50%) rotateX(${-tilt.y * 3}deg) rotateY(${tilt.x * 4}deg)`;
         cells.forEach((cell, index) => {
-          const facing = Math.cos((index * angle + turn) * Math.PI / 180);
-          cell.style.transform = `rotateY(${index * angle}deg) translateZ(${size.toFixed(1)}px)`;
-          // Cards sink into the dark as they turn away.
-          cell.style.setProperty("--shade", clamp((1 - facing) * 1.15, 0, .86).toFixed(3));
+          const distance = cardDistance(index, position, count);
+          const pose = cardPose(distance, spread);
+          cell.style.transform = `translate(${pose.x}%, ${pose.y}%) rotate(${pose.rotation - lean}deg) scale(${pose.scale})`;
+          cell.style.zIndex = String(100 - Math.round(Math.abs(distance) * 40));
+          cell.style.opacity = String(pose.opacity);
+          cell.style.pointerEvents = pose.opacity > .2 ? "" : "none";
+          cell.style.setProperty("--shade", String(pose.shade));
         });
         const nearest = ((Math.round(position) % count) + count) % count;
         if (nearest !== front) setActive(front = nearest);
       };
 
+      let lastSpread = -1;
       const tick = (_time: number, elapsed: number) => {
         const delta = Math.min(elapsed / 1000, .05);
         if (!drag?.moved) {
-          target = scrollPosition() + offset;
+          target = scrollTarget();
+          if (Math.abs(target - position) < .0001 && Math.abs(velocity) < .001 &&
+              Math.abs(pointer.x - tilt.x) < .001 && Math.abs(pointer.y - tilt.y) < .001 &&
+              lastSpread === opening.spread) return;
           // Two half steps keep the spring stable at low frame rates.
           for (let step = 0; step < 2; step += 1) {
-            velocity += ((target - position) * STIFFNESS - velocity * 2 * Math.sqrt(STIFFNESS)) * delta / 2;
+            velocity += ((target - position) * STIFFNESS - velocity * DAMPING) * delta / 2;
             position += velocity * delta / 2;
           }
         }
+        lastSpread = opening.spread;
         tilt.x += (pointer.x - tilt.x) * (1 - Math.exp(-delta * 5));
         tilt.y += (pointer.y - tilt.y) * (1 - Math.exp(-delta * 5));
         render();
@@ -108,19 +106,19 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
         visible = entry.isIntersecting;
         if (visible) {
           // Start from the nearest equivalent position, not from where it was left.
-          position = target = scrollPosition() + offset;
+          position = target = scrollTarget();
           velocity = 0;
+          render();
           gsap.ticker.add(tick);
         } else {
           gsap.ticker.remove(tick);
         }
       });
       const entrance = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (entry.intersectionRatio < .2) return;
         entrance.disconnect();
-        gsap.to(opening, { spread: 1, duration: 1.5, ease: "power3.out" });
+        gsap.to(opening, { spread: 1, duration: .9, ease: "power3.inOut" });
       }, { threshold: .2 });
-      const resize = new ResizeObserver(() => { measure(); render(); });
 
       const down = (event: PointerEvent) => {
         if (event.button !== 0 || !event.isPrimary) return;
@@ -141,7 +139,7 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
           stage.setPointerCapture(event.pointerId);
           stage.dataset.dragging = "true";
         }
-        const cards = 1 / (ring.offsetWidth * .8);
+        const cards = 1 / (deck.offsetWidth * .72);
         const seconds = Math.max(event.timeStamp - drag.lastTime, 1) / 1000;
         drag.speed += ((drag.lastX - event.clientX) * cards / seconds - drag.speed) * .35;
         drag.lastX = event.clientX;
@@ -168,24 +166,21 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
       const focus = (event: FocusEvent) => {
         const cell = event.target as HTMLElement;
         const index = cells.indexOf(cell);
-        if (index >= 0 && cell.matches(":focus-visible")) controls.current.show(index, true);
+        if (index >= 0 && cell.matches(":focus-visible")) controls.current.show(index);
       };
 
       controls.current = {
         turn(cards) {
           goTo(Math.round(target) + cards);
         },
-        show(card, exact = false) {
-          const period = exact ? cells.length : count;
-          goTo(card + Math.round((position - card) / period) * period);
+        show(card) {
+          goTo(position + cardDistance(card, position, count));
         },
       };
 
-      measure();
       render();
       observer.observe(stage);
       entrance.observe(stage);
-      resize.observe(ring);
       stage.addEventListener("pointerdown", down);
       stage.addEventListener("pointermove", move);
       stage.addEventListener("pointerup", release);
@@ -199,7 +194,6 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
         gsap.killTweensOf(opening);
         observer.disconnect();
         entrance.disconnect();
-        resize.disconnect();
         stage.removeEventListener("pointerdown", down);
         stage.removeEventListener("pointermove", move);
         stage.removeEventListener("pointerup", release);
@@ -208,7 +202,7 @@ export function useProjectRing(root: RefObject<HTMLDivElement | null>, count: nu
         stage.removeEventListener("dragstart", noNativeDrag);
         stage.removeEventListener("focusin", focus);
         delete stage.dataset.dragging;
-        ring.removeAttribute("style");
+        deck.removeAttribute("style");
         cells.forEach(cell => cell.removeAttribute("style"));
       };
     });

@@ -44,8 +44,26 @@
 .eng-disclosure summary strong { font-size: 16px; font-weight: 500; }
 .eng-disclosure summary:hover { color: var(--accent); }
 .eng-disclosure[open] > summary { color: var(--accent); }
-.eng-expand { font-family: var(--mono); font-size: 22px; color: var(--accent); transition: transform .2s; }
-.eng-disclosure[open] > summary > .eng-expand { transform: rotate(45deg); }
+.eng-expand {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  height: 22px;
+  font-size: 0;
+  color: var(--accent);
+}
+.eng-expand::before, .eng-expand::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  transition: transform .35s var(--spring);
+}
+.eng-expand::after { transform: rotate(90deg); }
+.eng-disclosure[open] > summary > .eng-expand::after { transform: rotate(0); }
+.eng-disclosure[open] > summary > .eng-expand::before { transform: scaleX(1.25); }
 .eng-disclosure-body { padding-bottom: 25px; min-width: 0; }
 .eng-disclosure-body > p { color: var(--muted); }
 .eng-detail-meta { display: block; font-size: 13px; color: var(--muted); margin-top: 5px; }
@@ -122,7 +140,37 @@
   .eng-history code { grid-column: 1; }
   .eng-index-list { grid-template-columns: minmax(0, 1fr); gap: 42px; }
 }
-@media (prefers-reduced-motion: reduce) { .eng-expand { transition: none; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .engineering-site h1 { transform-origin: left bottom; animation: set-heading .65s var(--ease-out); }
+  .eng-lead { animation: read-in .56s .08s var(--ease-out) backwards; }
+  .eng-index-list article { animation: open-fold .65s var(--ease-out) backwards; transform-origin: center top; }
+  .eng-index-list article:nth-child(even) { animation-delay: .1s; }
+  .eng-toc a { transition: color .18s, transform .3s var(--ease-out); }
+  .eng-toc a:is(:hover, :focus-visible) { transform: translateX(5px); }
+  .eng-disclosure[open] .eng-disclosure-body { animation: lines-in .36s var(--ease-out); }
+  .eng-disclosure[open] .eng-code { animation: timeline-entry .42s .08s var(--ease-out) backwards; }
+  @supports (animation-timeline: view()) {
+    .eng-diagram { view-timeline: --diagram; }
+    .eng-diagram g > path {
+      stroke-dasharray: 1;
+      animation: trace-edge linear both;
+      animation-timeline: --diagram;
+      animation-range: entry 0% entry 70%;
+    }
+    .eng-workflow li::after {
+      transform-origin: top;
+      animation: trace-line linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes trace-edge {
+  from { stroke: var(--accent); stroke-dashoffset: 1; }
+  70% { stroke: var(--accent); stroke-dashoffset: 0; }
+  to { stroke: var(--line); stroke-dashoffset: 0; }
+}
+@keyframes trace-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @media print {
   .eng-toc, .eng-topbar, .eng-experience-nav, .eng-next, .eng-footer { display: none; }
   .eng-layout { display: block; }

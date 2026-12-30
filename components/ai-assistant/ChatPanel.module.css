@@ -24,18 +24,25 @@
   line-height: 1.65;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(16px);
-  transition: opacity .22s ease, transform .3s cubic-bezier(.2,.65,.2,1), visibility 0s .3s;
+  transform-origin: bottom right;
+  transform: scale(.9) rotate(1.5deg);
+  clip-path: inset(86% 0 0 64% round 18px);
+  transition: clip-path .24s ease-in, transform .24s ease-in, opacity .12s .1s, visibility 0s .24s;
 }
 .panel[data-open="true"] {
   opacity: 1;
   visibility: visible;
   transform: none;
-  transition-delay: 0s;
+  clip-path: inset(0 round 0);
+  transition: clip-path .45s var(--ease-out), transform .46s var(--ease-out), opacity .12s, visibility 0s;
 }
 /* The first opening mounts the panel already open, so give it a start state. */
 @starting-style {
-  .panel[data-open="true"] { opacity: 0; transform: translateY(16px); }
+  .panel[data-open="true"] {
+    opacity: 0;
+    transform: scale(.9) rotate(1.5deg);
+    clip-path: inset(86% 0 0 64% round 18px);
+  }
 }
 .panel:focus { outline: none; }
 .panel button { border: 0; background: none; cursor: pointer; }
@@ -65,9 +72,16 @@
   width: 44px;
   height: 44px;
   color: var(--muted);
-  transition: color .2s;
+  transition: color .16s, transform .3s var(--spring);
 }
-.controls button:not(:disabled):hover { color: var(--ink); }
+.controls button:not(:disabled):hover { color: var(--ink); transform: scale(1.15); }
+.controls button:last-child:hover { transform: rotate(90deg); }
+.panel[data-open="true"] .intro { animation: unfold .5s .06s var(--ease-out) backwards; }
+.panel[data-open="true"] .suggestions li { animation: unfold .4s .1s var(--ease-out) backwards; }
+.panel[data-open="true"] .suggestions li:nth-child(2) { animation-delay: .14s; }
+.panel[data-open="true"] .suggestions li:nth-child(3) { animation-delay: .18s; }
+.panel[data-open="true"] .suggestions li:nth-child(n+4) { animation-delay: .22s; }
+@keyframes unfold { from { opacity: 0; transform: translateX(14px); } }
 
 .conversation { position: relative; flex: 1; min-height: 0; }
 .scroller {
@@ -96,11 +110,11 @@
   font-size: 14px;
   line-height: 1.5;
   text-align: left;
-  transition: color .2s;
+  transition: color .16s, transform .3s var(--ease-out);
 }
-.suggestions li svg { color: var(--muted); transition: transform .25s, color .2s; }
+.suggestions li svg { color: var(--muted); transition: color .16s; }
 .suggestions li button:hover, .suggestions li button:hover svg { color: var(--accent); }
-.suggestions li button:hover svg { transform: translate(2px, -2px); }
+.suggestions li button:hover { transform: translateX(3px); }
 .suggestions .more {
   display: inline-flex;
   align-items: center;
@@ -111,8 +125,8 @@
   font-size: 13px;
 }
 .more:hover { color: var(--accent); }
-.more svg { transition: transform .25s; }
-.more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.more svg { transition: transform .38s var(--spring); }
+.more[aria-expanded="true"] svg { transform: scaleY(-1); }
 
 .messages {
   display: flex;
@@ -122,8 +136,11 @@
   padding: 0;
   list-style: none;
 }
-.messages > li { overflow-wrap: anywhere; animation: arrive .35s cubic-bezier(.2,.65,.2,1) both; }
-@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+.messages > li { overflow-wrap: anywhere; }
+.question { transform-origin: bottom right; animation: send-message .36s var(--spring); }
+.reply { animation: respond .36s var(--ease-out); }
+@keyframes send-message { from { opacity: 0; transform: scale(.87) rotate(2deg); } }
+@keyframes respond { from { opacity: 0; transform: translateX(-12px); } }
 .question {
   align-self: flex-end;
   max-width: 85%;
@@ -162,10 +179,11 @@
 
 .typing { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
 .typing > span { display: inline-flex; gap: 4px; }
-.typing i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); animation: think 1.2s ease-in-out infinite; }
-.typing i:nth-child(2) { animation-delay: .15s; }
-.typing i:nth-child(3) { animation-delay: .3s; }
-@keyframes think { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+.typing i { width: 3px; height: 10px; border-radius: 2px; background: var(--accent); animation: waveform .92s ease-in-out infinite; }
+.typing i:nth-child(2) { animation-delay: .12s; }
+.typing i:nth-child(3) { animation-delay: .24s; }
+.panel[data-open="false"] .typing i { animation-play-state: paused; }
+@keyframes waveform { 0%, 65%, 100% { transform: scaleY(.4); } 32% { transform: scaleY(1.45); } }
 
 .panel .latest {
   position: absolute;
@@ -194,9 +212,9 @@
   border: 1px solid #55656e;
   border-radius: 2px;
   background: var(--surface);
-  transition: border-color .2s;
+  transition: border-color .16s, box-shadow .28s;
 }
-.composer:focus-within { border-color: var(--accent); }
+.composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #b6dce519; }
 .composer textarea {
   flex: 1;
   min-width: 0;
@@ -220,9 +238,12 @@
   border-radius: 2px;
   background: var(--accent);
   color: var(--accent-on);
-  transition: background .2s, opacity .2s;
+  transition: background-color .18s, transform .3s var(--spring);
 }
-.panel .send:not(:disabled):hover { background: var(--ink); }
+.panel .send:not(:disabled):hover { background: var(--ink); transform: scale(1.06); }
+.panel .send:not(:disabled):active { transform: scale(.9); }
+.panel .send svg { animation: switch-icon .32s var(--spring); }
+@keyframes switch-icon { from { opacity: 0; transform: rotate(-45deg) scale(.55); } }
 .panel .send:disabled { background: var(--raised); color: var(--muted); opacity: 1; }
 .count {
   position: absolute;

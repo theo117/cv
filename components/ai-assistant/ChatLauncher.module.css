@@ -24,14 +24,25 @@
   box-shadow: 0 8px 28px #0006;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform .45s cubic-bezier(.2,.65,.2,1), opacity .25s, border-color .25s, background .25s;
+  transform-origin: bottom right;
+  transition: translate .52s var(--spring), transform .32s var(--spring), opacity .18s,
+    background-color .18s, border-color .18s, visibility 0s;
 }
-.launcher:hover { border-color: var(--ink); background: var(--ink); }
+.launcher:hover { border-color: var(--ink); background: var(--ink); transform: rotate(-2deg); }
+.launcher:active { transform: scale(.94); }
 .launcher:focus-visible { outline-offset: 3px; }
 /* Lift clear of a page link resting in the same corner. */
-.launcher[data-raised="true"] { transform: translateY(-76px); }
-.launcher:is([data-open="true"], [data-waiting="true"]) { opacity: 0; visibility: hidden; }
-.launcher[data-status="ready"] { border-color: var(--ink); background: var(--ink); }
+.launcher[data-raised="true"] { translate: 0 -76px; }
+.launcher:is([data-open="true"], [data-waiting="true"]) {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.78) rotate(7deg);
+  transition: transform .18s ease-in, opacity .14s, visibility 0s .18s;
+}
+.launcher[data-status="ready"] { border-color: var(--ink); background: var(--ink); animation: notify .55s var(--spring); }
+.launcher[data-status="loading"] svg { animation: connect .8s ease-in-out infinite alternate; }
+@keyframes notify { from { transform: rotate(7deg) scale(.88); } 55% { transform: rotate(-4deg); } }
+@keyframes connect { to { transform: scale(.8) rotate(-14deg); } }
 
 @media (max-width: 767px) {
   .launcher {

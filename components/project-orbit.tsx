@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
-import gsap from "gsap";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useProjectRing } from "./use-project-ring";
+import { useProjectDeck } from "./use-project-deck";
 
 type OrbitProject = {
   number: string;
@@ -12,17 +11,10 @@ type OrbitProject = {
   image: string;
 };
 
-/** Projects appear twice around the ring; the second set is for sight and pointer only. */
-const COPIES = 2;
-
-/**
- * A ring of project screenshots that turns with the page, by dragging or with the
- * buttons, and the viewer that opens from it. Visitors who prefer reduced motion
- * get a plain sideways list instead.
- */
+/** One link per project. The same links form a scrollable list without motion. */
 export default function ProjectOrbit({ projects, children }: { projects: readonly OrbitProject[]; children: ReactNode }) {
   const scene = useRef<HTMLDivElement>(null);
-  const { active, controls } = useProjectRing(scene, projects.length);
+  const { active, controls } = useProjectDeck(scene, projects.length);
 
   useEffect(() => {
     const root = scene.current!;
@@ -31,74 +23,53 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
     const selectors = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-select-project]"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let selected = -1;
-    let requested = -1;
     let closing = false;
     let opener: HTMLElement | null = null;
     let previousOverflow = "";
-    let reveal: gsap.core.Timeline | undefined;
+    let exit: Animation | undefined;
     const pauseVideos = () => dialog.querySelectorAll("video").forEach(video => video.pause());
-    const enter = (index: number) => {
-      selected = index;
-      panels.forEach((panel, i) => { panel.hidden = i !== index; panel.inert = i !== index; });
-      selectors.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-      dialog.setAttribute("aria-labelledby", `viewer-${projects[index].number}-title`);
-      const panel = panels[index];
-      panel.querySelector("h3")!.id = `viewer-${projects[index].number}-title`;
-      const title = panel.querySelector("h3");
-      const description = panel.querySelector(".project-summary");
-      const details = panel.querySelectorAll(".project-facts > div, .tags li, .project-links a");
-      const image = panel.querySelector(".project-visual");
-      gsap.set(panel, { opacity: 1, y: 0 });
-      reveal = gsap.timeline();
-      if (reduced.matches) {
-        gsap.set([title, description, image, ...details], { clearProps: "all" });
-        reveal.fromTo(panel, { opacity: 0 }, { opacity: 1, duration: .15 });
-      } else {
-        reveal.fromTo(title, { opacity: 0, y: 25 }, { opacity: 1, y: 0, duration: .9, ease: "power3.out" }, .1)
-          .fromTo(description, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .8, ease: "power3.out" }, .25)
-          .fromTo(details, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .65, stagger: .1, ease: "power3.out" }, .35)
-          .fromTo(image, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power3.out" }, .18);
-      }
-      dialog.querySelector<HTMLElement>(".project-viewer-content")!.scrollTop = 0;
-    };
     const select = (index: number) => {
-      if (closing || (requested === index && dialog.open)) return;
-      requested = index;
+      if (closing || selected === index) return;
       controls.current.show(index);
-      reveal?.kill();
+      pauseVideos();
+      dialog.dataset.direction = index < selected ? "back" : "forward";
+      selected = index;
+      panels.forEach((panel, i) => { panel.hidden = i !== index; });
+      selectors.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+      const titleId = `viewer-${projects[index].number}-title`;
+      panels[index].querySelector("h3")!.id = titleId;
+      dialog.setAttribute("aria-labelledby", titleId);
+      dialog.querySelector<HTMLElement>(".project-viewer-content")!.scrollTop = 0;
       if (!dialog.open) {
         opener = document.activeElement as HTMLElement;
         previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         dialog.classList.remove("is-closing");
         dialog.showModal();
-        gsap.fromTo(dialog, { opacity: 0 }, { opacity: 1, duration: reduced.matches ? .15 : .65, overwrite: true });
-        enter(index);
-      } else {
-        pauseVideos();
-        panels[selected].inert = true;
-        // Cancel the previous exit and read the latest requested selection at completion.
-        reveal = gsap.timeline({ onComplete: () => enter(requested) })
-          .to(panels[selected], { opacity: 0, y: reduced.matches ? 0 : 12, duration: reduced.matches ? .1 : .32, ease: "power2.in" });
       }
+    };
+    const finishClose = () => {
+      dialog.close();
+      panels.forEach(panel => { panel.hidden = true; });
+      document.body.style.overflow = previousOverflow;
+      selected = -1;
+      closing = false;
+      opener?.focus({ preventScroll: true });
     };
     const close = () => {
       if (closing || !dialog.open) return;
       closing = true;
-      dialog.classList.add("is-closing");
-      reveal?.kill();
       pauseVideos();
-      panels[selected].inert = true;
-      gsap.killTweensOf(dialog);
-      reveal = gsap.timeline({ onComplete: () => {
-        dialog.close();
-        panels.forEach(panel => { panel.hidden = true; });
-        document.body.style.overflow = previousOverflow;
-        requested = selected = -1;
-        closing = false;
-        opener?.focus({ preventScroll: true });
-      } }).to(dialog, { opacity: 0, duration: reduced.matches ? .15 : .5 });
+      if (reduced.matches) return finishClose();
+      dialog.classList.add("is-closing");
+      exit = dialog.animate([
+        { clipPath: "inset(0% 0%)", transform: "scale(1)" },
+        { clipPath: "inset(49.9% 9%)", transform: "scale(.96)" },
+      ], { duration: 240, easing: "cubic-bezier(.55, 0, .85, .45)" });
+      exit.onfinish = finishClose;
     };
+    const motionChanged = () => { if (reduced.matches && closing) exit?.finish(); };
+    reduced.addEventListener("change", motionChanged);
     const click = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       const card = target.closest<HTMLElement>("[data-select-project]");
@@ -109,8 +80,8 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
     root.addEventListener("click", click);
     dialog.addEventListener("cancel", cancel);
     return () => {
-      reveal?.kill();
-      gsap.killTweensOf(dialog);
+      exit?.cancel();
+      reduced.removeEventListener("change", motionChanged);
       if (dialog.open) { dialog.close(); document.body.style.overflow = previousOverflow; }
       root.removeEventListener("click", click);
       dialog.removeEventListener("cancel", cancel);
@@ -122,36 +93,26 @@ export default function ProjectOrbit({ projects, children }: { projects: readonl
       <div className="project-orbit-track" style={{ "--projects": projects.length } as CSSProperties}>
         <div className="project-orbit-pin">
           <div className="project-orbit-stage">
-            <div className="project-orbit-ring">
-              {Array.from({ length: COPIES }, (_, copy) => projects.map((project, index) => {
-                const faces = (
-                  <>
-                    <div className="project-orbit-card">
-                      <div className="project-orbit-face">
-                        <Image src={project.image} alt={copy ? "" : `${project.name} application screenshot`} fill
-                          sizes="(max-width: 900px) 80vw, 50vw" unoptimized />
-                      </div>
-                      <div className="project-orbit-face project-orbit-back" aria-hidden="true">
-                        <Image src={project.image} alt="" fill sizes="50vw" unoptimized />
-                      </div>
+            <div className="project-orbit-deck">
+              {projects.map((project, index) => (
+                <a className="project-orbit-cell" key={project.number} data-select-project={index} aria-haspopup="dialog"
+                  href={`#project-${project.number}`} aria-label={`View ${project.name} project details`}>
+                  <div className="project-orbit-card">
+                    <div className="project-orbit-face">
+                      <Image src={project.image} alt={`${project.name} application screenshot`} fill
+                        sizes="(max-width: 900px) 80vw, 50vw" unoptimized />
                     </div>
-                    <span className="project-orbit-caption"><span>{project.number}</span>{project.name}</span>
-                  </>
-                );
-                return copy ? (
-                  <div className="project-orbit-cell project-orbit-copy" key={`${copy}-${project.number}`} data-select-project={index} aria-hidden="true">{faces}</div>
-                ) : (
-                  <a className="project-orbit-cell" key={project.number} data-select-project={index} aria-haspopup="dialog"
-                    href={`#project-${project.number}`} aria-label={`View ${project.name} project details`}>{faces}</a>
-                );
-              }))}
+                  </div>
+                  <span className="project-orbit-caption"><span>{project.number}</span>{project.name}</span>
+                </a>
+              ))}
             </div>
           </div>
           <div className="project-orbit-controls shell">
             <button type="button" onClick={() => controls.current.turn(-1)} aria-label="Previous project"><ArrowLeft size={20} aria-hidden="true" /></button>
             <button type="button" className="project-orbit-current" data-select-project={active} aria-haspopup="dialog">
               <span>{projects[active].number} / {String(projects.length).padStart(2, "0")}</span>
-              <strong key={active}>{projects[active].name}</strong>
+              <strong key={active} aria-live="polite">{projects[active].name}</strong>
               <span className="project-orbit-open">View details</span>
             </button>
             <button type="button" onClick={() => controls.current.turn(1)} aria-label="Next project"><ArrowRight size={20} aria-hidden="true" /></button>

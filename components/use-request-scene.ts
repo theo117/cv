@@ -1,18 +1,9 @@
 import { type RefObject, useEffect, useRef } from "react";
 import gsap from "gsap";
-import { type Camera, mist, nearness, opening, places, worldTransform } from "./request-scene.data";
+import { layers, sceneFrame } from "./request-scene.data";
 
-const motionQuery = "(prefers-reduced-motion: no-preference)";
-const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(value, high));
-
-/** How quickly the scene catches up with the scroll position. Higher is tighter. */
-const FOLLOW = 9;
-
-/**
- * Plays the opening scene from the page's scroll position. The story is one
- * paused GSAP timeline, 100 units long: scrolling sets how much of it has
- * happened, so scrolling back rewinds it.
- */
+/** One reversible timeline. The stack and all the actions inside its windows
+ * share the same playhead, even on a fast scroll or a restored page. */
 export function useRequestScene(root: RefObject<HTMLDivElement | null>, paused: boolean) {
   const pausedRef = useRef(paused);
   useEffect(() => { pausedRef.current = paused; }, [paused]);
@@ -21,121 +12,110 @@ export function useRequestScene(root: RefObject<HTMLDivElement | null>, paused: 
     const scene = root.current!;
     const sequence = scene.closest<HTMLElement>(".hero-sequence")!;
     const media = gsap.matchMedia();
-
-    media.add(motionQuery, () => {
+    media.add("(prefers-reduced-motion: no-preference)", () => {
       const find = (name: string) => scene.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
       const all = (name: string) => scene.querySelectorAll<HTMLElement>(`[data-part="${name}"]`);
+      const view = find("view");
       const world = find("world");
-      const panels = Object.entries(places).map(([name, place]) => ({ place, element: find(name) }));
-      const camera: Camera = { ...opening };
-      /** 1 leaves only the browser, to make room for the closing words. */
-      const others = { hidden: 0 };
-
-      const story = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
-      const look = (place: { x: number; z: number }, view: Partial<Camera>, start: number, duration: number) =>
-        story.to(camera, { x: place.x, z: place.z, distance: .12, tilt: -2, lift: 0, intro: 0, ...view, duration }, start);
-      const caption = (step: number, start: number, end: number) => {
-        story.fromTo(all("caption")[step], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 4 }, start);
-        story.to(all("caption")[step], { opacity: 0, y: -24, duration: 3 }, end);
+      const panels = layers.map(find);
+      const nodes = all("node");
+      const story = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
+      const caption = (index: number, start: number, end: number) => {
+        const text = all("caption")[index];
+        story.fromTo(text, { x: -22, opacity: 0 }, { x: 0, opacity: 1, duration: 5 }, start)
+          .fromTo(text.firstElementChild, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 4 }, start + 2)
+          .to(text, { opacity: 0, x: 20, duration: 4 }, end)
+          .to(nodes[index], { backgroundColor: "#1b2631", color: "#edf2f3", duration: 3 }, start);
       };
-      /** Sends the light along a link: 1 is towards the database, -1 is back. */
-      const send = (name: string, direction: 1 | -1, start: number, duration: number) =>
-        story.fromTo(find(name), { xPercent: -100 * direction }, { xPercent: 100 * direction, duration, ease: "none", immediateRender: false }, start);
+      story.to([find("labels"), find("board")], { opacity: 0, duration: 7 }, 2)
+        .to(find("route"), { opacity: 1, duration: 4 }, 12)
+        .to(find("signal"), { scaleX: .5, duration: 10 }, 26)
+        .to(find("signal"), { scaleX: 1, duration: 10 }, 52)
+        .to(find("signal"), { scaleX: 0, duration: 10 }, 76)
+        .to(find("route"), { opacity: 0, duration: 4 }, 84);
 
-      // 1. The browser sends the form.
-      look(places.browser, { turn: 7 }, 3, 15);
-      caption(0, 13, 28);
-      story.to(find("submit"), { scale: .94, duration: 1.5, yoyo: true, repeat: 1 }, 21)
-        .to(find("request"), { opacity: 1, duration: 2 }, 23);
-      send("to-api", 1, 25, 14);
+      caption(0, 12, 28);
+      story.fromTo(find("cursor"), { xPercent: 350, yPercent: -170, opacity: 0 },
+        { xPercent: 0, yPercent: 0, opacity: 1, duration: 6 }, 15)
+        .to(find("submit"), { scale: .9, duration: 1.2, repeat: 1, yoyo: true }, 21)
+        .to(find("cursor"), { opacity: 0, duration: 2 }, 23)
+        .fromTo(find("request"), { x: -12, opacity: 0 }, { x: 0, opacity: 1, duration: 3 }, 23);
 
-      // 2. The API checks it.
-      look(places.api, { turn: -7 }, 28, 13);
-      caption(1, 38, 55);
-      story.to(find("handler"), { opacity: 1, duration: 2 }, 40)
-        .to(all("check"), { opacity: 1, duration: 2, stagger: 3.5 }, 42);
-      send("to-database", 1, 53, 13);
+      caption(1, 35, 54);
+      story.to(find("handler"), { opacity: 1, duration: 4 }, 37)
+        .fromTo(all("check"), { x: 12 }, { opacity: 1, x: 0, duration: 3, stagger: 3.6 }, 40)
+        .fromTo(scene.querySelectorAll('[data-part="check"] svg'), { scale: 0, rotation: -45 },
+          { scale: 1, rotation: 0, duration: 3, stagger: 3.6, ease: "back.out(2)" }, 41);
 
-      // 3. The database saves it.
-      look(places.database, { turn: 7 }, 55, 13);
-      caption(2, 65, 78);
-      story.fromTo(find("row"), { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 3 }, 68);
-
-      // 4. The answer travels back, past the API, to the browser.
-      send("to-database", -1, 76, 8);
-      send("to-api", -1, 81, 9);
-      look(places.browser, { turn: 0, distance: .3, shift: 0 }, 78, 14);
-      story.to(find("request"), { opacity: 0, duration: 1 }, 88)
-        .to(find("response"), { opacity: 1, duration: 2 }, 89)
-        .to(others, { hidden: 1, duration: 5 }, 86)
-        .to(all("link"), { opacity: 0, duration: 3 }, 89)
+      caption(2, 61, 78);
+      story.fromTo(find("row"), { transformOrigin: "left", scaleX: 0 },
+        { opacity: 1, scaleX: 1, duration: 5 }, 65)
+        .fromTo(find("row").children, { opacity: 0, yPercent: -40 }, { opacity: 1, yPercent: 0, duration: 2, stagger: 1 }, 69)
+        .set(find("request"), { opacity: 0 }, 80)
+        .fromTo(find("response"), { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: 5, ease: "back.out(2)" }, 90)
         .set({}, {}, 100);
 
-      let visible = false;
-      let progress = 0;
-      let time = 0;
       const pointer = { x: 0, y: 0 };
-      const sway = { x: 0, y: 0 };
-
+      const tilt = { x: 0, y: 0 };
       const scrolled = () => {
-        const bounds = sequence.getBoundingClientRect();
-        return clamp(-bounds.top / Math.max(1, bounds.height - window.innerHeight), 0, 1);
+        const range = sequence.offsetHeight - scene.offsetHeight;
+        return gsap.utils.clamp(0, 1, -sequence.getBoundingClientRect().top / Math.max(1, range));
       };
-
+      let progress = scrolled();
       const render = () => {
         story.progress(progress);
-        const view = {
-          ...camera,
-          turn: camera.turn + sway.x * 3 + Math.sin(time * .5) * .9,
-          tilt: camera.tilt - sway.y * 1.6 + Math.sin(time * .37) * .4,
-        };
-        world.style.transform = worldTransform(view);
-        panels.forEach(({ element, place }) => {
-          const present = place === places.browser ? 1 : 1 - others.hidden;
-          const near = nearness(place, view);
-          element.style.setProperty("--mist", mist(near));
-          // A panel clears out of the way as the camera passes it.
-          element.style.opacity = (present * clamp(1 - (near + .04) * 3.2, 0, 1)).toFixed(3);
+        scene.toggleAttribute("data-focused", progress >= .09);
+        const { focus, finish, pitch, yaw, roll, panels: poses } = sceneFrame(progress * 100);
+        const scale = `calc(var(--rest) * ${1 - focus} + ${focus - finish} + var(--end) * ${finish})`;
+        const shift = `calc(var(--home) * ${1 - focus} + var(--stage) * ${focus - finish})`;
+        view.style.transform = `translate(-50%, -50%) translateX(${shift}) scale(${scale})`;
+        world.style.transform = `rotateX(${pitch - tilt.y * 3}deg) rotateY(${yaw + tilt.x * 4}deg) rotateZ(${roll}deg)`;
+        poses.forEach(({ transform, opacity }, index) => {
+          panels[index].style.transform = transform;
+          panels[index].style.opacity = String(opacity);
         });
         sequence.style.setProperty("--scene-progress", progress.toFixed(4));
       };
-
       const tick = (_time: number, elapsed: number) => {
         if (pausedRef.current) return;
         const delta = Math.min(elapsed / 1000, .08);
-        time += delta;
-        progress += (scrolled() - progress) * (1 - Math.exp(-delta * FOLLOW));
-        sway.x += (pointer.x - sway.x) * (1 - Math.exp(-delta * 4));
-        sway.y += (pointer.y - sway.y) * (1 - Math.exp(-delta * 4));
+        const target = scrolled();
+        if (progress === target && tilt.x === pointer.x && tilt.y === pointer.y) return;
+        const follow = (a: number, b: number, speed: number) =>
+          Math.abs(a - b) < .0001 ? b : b + (a - b) * Math.exp(-speed * delta);
+        progress = follow(progress, target, 12);
+        tilt.x = follow(tilt.x, pointer.x, 6);
+        tilt.y = follow(tilt.y, pointer.y, 6);
         render();
       };
-
       const move = (event: PointerEvent) => {
-        if (event.pointerType === "touch") return;
+        if (event.pointerType !== "mouse") return;
         pointer.x = event.clientX / window.innerWidth * 2 - 1;
         pointer.y = event.clientY / window.innerHeight * 2 - 1;
       };
-      // Nothing is drawn while the scene is off screen.
+      const leave = () => { pointer.x = pointer.y = 0; };
       const observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting === visible) return;
-        visible = entry.isIntersecting;
-        if (visible) gsap.ticker.add(tick);
+        if (entry.isIntersecting) gsap.ticker.add(tick);
         else gsap.ticker.remove(tick);
+        scene.toggleAttribute("data-offscreen", !entry.isIntersecting);
       });
-
-      progress = scrolled();
       render();
       observer.observe(scene);
       window.addEventListener("pointermove", move, { passive: true });
+      document.documentElement.addEventListener("pointerleave", leave);
       return () => {
         observer.disconnect();
         gsap.ticker.remove(tick);
         window.removeEventListener("pointermove", move);
+        document.documentElement.removeEventListener("pointerleave", leave);
         sequence.style.removeProperty("--scene-progress");
-        world.style.transform = worldTransform(opening);
-        panels.forEach(({ element, place }) => {
-          element.style.setProperty("--mist", mist(nearness(place, opening)));
-          element.style.removeProperty("opacity");
+        scene.removeAttribute("data-offscreen");
+        scene.removeAttribute("data-focused");
+        view.style.removeProperty("transform");
+        world.style.removeProperty("transform");
+        sceneFrame(0).panels.forEach(({ transform }, index) => {
+          panels[index].style.transform = transform;
+          panels[index].style.removeProperty("opacity");
         });
       };
     });

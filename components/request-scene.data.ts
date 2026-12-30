@@ -1,58 +1,42 @@
-/**
- * Where things stand in the opening scene. One unit is the width of a panel, so
- * the same numbers work on every screen. `x` runs to the right, and a negative
- * `z` is further away.
- */
-export const places = {
-  browser: { x: 0, z: 0 },
-  api: { x: 1.3, z: -1.15 },
-  database: { x: 2.6, z: -2.3 },
-} as const;
+/** Distances are in panel widths. Both the HTML still and the scroll animation
+ * use this geometry, including when the viewport changes mid-request. */
+export const layers = ["browser", "api", "database"] as const;
+export type Layer = typeof layers[number];
 
-export type Place = keyof typeof places;
-
-/**
- * What the camera looks at, from how far, and from which side. `shift` moves the
- * scene beside the text and `intro` frames the first view; each is a share, 0 to
- * 1, of a length that request-scene.module.css sets for the screen size.
- */
-export type Camera = {
-  x: number; z: number; distance: number; turn: number; tilt: number; lift: number; shift: number; intro: number;
+const ramp = (time: number, start: number, end: number) => {
+  const t = Math.max(0, Math.min(1, (time - start) / (end - start)));
+  return t * t * (3 - 2 * t);
 };
 
-/** The first view. It is also the still picture shown when motion is reduced. */
-export const opening: Camera = { x: 0.9, z: -0.8, distance: 1.35, turn: 12, tilt: -6, lift: 0.02, shift: 1, intro: 1 };
-
-/**
- * Moving a camera forward is the same as moving the world backward, so this is
- * the transform for the world.
- */
-export function worldTransform({ x, z, distance, turn, tilt, lift, shift, intro }: Camera) {
-  const panels = (value: number) => `calc(var(--panel) * ${value.toFixed(4)})`;
-  return [
-    `translate3d(calc(var(--shift) * ${shift.toFixed(4)} + var(--intro) * ${intro.toFixed(4)}), ${panels(lift)}, ${panels(-distance)})`,
-    `rotateX(${tilt.toFixed(3)}deg)`,
-    `rotateY(${turn.toFixed(3)}deg)`,
-    `translate3d(${panels(-x)}, 0px, ${panels(-z)})`,
-  ].join(" ");
-}
-
-/** How far in front of the point the camera looks at something stands. Negative is behind it. */
-export function nearness(place: { x: number; z: number }, camera: Camera) {
-  const turn = camera.turn * Math.PI / 180;
-  return (place.z - camera.z) * Math.cos(turn) - (place.x - camera.x) * Math.sin(turn) - camera.distance;
-}
-
-/** Mist gathers with distance: how much of a panel it covers, 0 to 1. */
-export const mist = (near: number) => Math.max(0, Math.min((-near - 0.6) * 0.36, 0.82)).toFixed(3);
-
-/** A straight line from the right edge of one panel to the left edge of another. */
-export function link(from: Place, to: Place) {
-  const start = { x: places[from].x + 0.5, z: places[from].z };
-  const end = { x: places[to].x - 0.5, z: places[to].z };
+/** Scroll time runs from 0 to 100. Peel the outgoing window off the stack,
+ * advance the layer below it and put them back in reverse on the return trip. */
+export function sceneFrame(time: number) {
+  const focus = ramp(time, 2, 18);
+  const finish = ramp(time, 81, 94);
+  const api = ramp(time, 28, 40) * (1 - ramp(time, 84, 94));
+  const database = ramp(time, 54, 66) * (1 - ramp(time, 78, 88));
+  const depth = api + database;
+  const pitch = 51 * (1 - focus) + 3 * focus * (1 - finish);
+  const yaw = (api - database) * -5 + (1 - api) * 5 * focus * (1 - finish);
+  const roll = -26 * (1 - focus);
   return {
-    ...start,
-    length: Math.hypot(end.x - start.x, end.z - start.z),
-    angle: Math.atan2(start.z - end.z, end.x - start.x) * 180 / Math.PI,
+    focus, finish, pitch, yaw, roll,
+    panels: layers.map((name, index) => {
+      const peel = [api, database, 0][index];
+      const behind = Math.max(0, index - depth);
+      const x = focus * (.046 * behind + .82 * peel);
+      const y = focus * (-.045 * behind - .29 * peel);
+      // Lift faster than the trailing corner tilts down, otherwise that
+      // corner cuts through the next layer midway through the turn.
+      const z = (1 - focus) * (1 - index) * .39 + focus * (.72 * peel - .105 * behind);
+      const opacity = (1 - ramp(peel, .35, .92)) * (index === 0 ? 1 : 1 - ramp(time, 92, 96));
+      const transform = [
+        `translate3d(${(100 * x).toFixed(3)}%, ${(100 * y / .7).toFixed(3)}%, calc(var(--panel) * ${z.toFixed(4)}))`,
+        `rotateY(${(-52 * peel).toFixed(2)}deg) rotateX(${(24 * peel).toFixed(2)}deg) rotateZ(${(14 * peel).toFixed(2)}deg)`,
+      ].join(" ");
+      return { name, transform, opacity };
+    }),
   };
 }
+
+export const opening = sceneFrame(0);

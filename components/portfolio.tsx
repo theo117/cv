@@ -135,7 +135,7 @@ export default function Portfolio() {
         <section className="hero" aria-labelledby="hero-title">
           <RequestScene />
           <div className="hero-title-wrap shell">
-            <h1 id="hero-title"><span>Theodore</span><span>Nelson.</span></h1>
+            <h1 id="hero-title"><span><b>Theodore</b></span><span><b>Nelson.</b></span></h1>
             <p className="hero-role">{profile.headline}<span>{profile.location}</span></p>
           </div>
           {/* Joins the end of the scene; repeats the sentence below it, so it is decorative. */}
@@ -243,24 +243,24 @@ export default function Portfolio() {
               </h2>
             </div>
             <div className="about-copy">
-              <p>
+              <p data-reveal>
                 I&apos;m a junior software developer based in Pretoria with a
                 Diploma in Systems Development and a background in IT support.
               </p>
-              <p>
+              <p data-reveal>
                 What I enjoy most about software development is taking an idea
                 and turning it into something useful. I enjoy exploring new
                 technologies, solving technical problems and finding ways to make
                 everyday tasks easier through software.
               </p>
-              <p>
+              <p data-reveal>
                 Alongside my internship at Pinnacle ICT, I develop my own
                 applications through Teodor Dev Tech. These projects give me
                 opportunities to apply what I&apos;ve learnt, experiment with
                 different technologies and improve my understanding of software
                 development.
               </p>
-              <p>
+              <p data-reveal>
                 I value learning from experienced developers and welcome
                 constructive feedback. My goal is to become a well-rounded
                 software developer who not only builds working applications but
@@ -269,9 +269,9 @@ export default function Portfolio() {
               </p>
             </div>
           </div>
-          <div className="skills" data-reveal>
+          <div className="skills">
             {capabilities.map((group) => (
-              <div className="skill" key={group.title}>
+              <div className="skill" data-reveal key={group.title}>
                 <h3>{group.title}</h3>
                 <p>{group.detail}</p>
                 <ul className="tags">{group.items.map(item => <li key={item}>{item}</li>)}</ul>
@@ -289,7 +289,7 @@ export default function Portfolio() {
             </div>
             <div className="credential-list">
               {education.map(credential => (
-                <a key={credential.certificate} href={credential.certificate} download>
+                <a data-reveal key={credential.certificate} href={credential.certificate} download>
                   <span className="credential-year">{credential.period}</span>
                   <span>
                     <strong>{credential.name}</strong>
@@ -319,7 +319,7 @@ export default function Portfolio() {
                 Let’s talk <ArrowUpRight size={18} />
               </a>
             </div>
-            <div className="contact-details">
+            <div className="contact-details" data-reveal>
               <span className="availability">
                 <i aria-hidden="true" /> Open to opportunities
               </span>
