@@ -7,7 +7,6 @@ import PortfolioMotion from "./portfolio-motion";
 import { AskTheoButton, AskTheoPrompts } from "./ai-assistant/AskTheo";
 import { isAssistantEnabled } from "@/lib/ai/config";
 import {
-  ArrowDown,
   ArrowUpRight,
   Download,
   Github,
@@ -71,12 +70,17 @@ function ProjectDetails({ project, viewer = false }: { project: Project; viewer?
           </a>
           {"liveHref" in project && (
             <a href={project.liveHref} target="_blank" rel="noreferrer">
-              Live demo <ArrowUpRight size={16} />
+              {project.id === "tradeflow" ? "Live web app" : "Live demo"} <ArrowUpRight size={16} />
+            </a>
+          )}
+          {project.id === "tradeflow" && (
+            <a href="/videos/tradeflow-voice-walkthrough.mp4">
+              Watch voice quote walkthrough <ArrowUpRight size={16} />
             </a>
           )}
           {"installerHref" in project && (
             <a href={project.installerHref}>
-              Windows installer <Download size={16} />
+              Windows installer <ArrowUpRight size={16} />
             </a>
           )}
           <a href={project.href} target="_blank" rel="noreferrer">
@@ -131,28 +135,22 @@ export default function Portfolio() {
 
       <PortfolioMotion />
       <main id="main" tabIndex={-1}>
-        <div className="hero-sequence">
-        <section className="hero" aria-labelledby="hero-title">
-          <RequestScene />
-          <div className="hero-title-wrap shell">
-            <h1 id="hero-title"><span><b>Theodore</b></span><span><b>Nelson.</b></span></h1>
-            <p className="hero-role">{profile.headline}<span>{profile.location}</span></p>
-          </div>
-          {/* Joins the end of the scene; repeats the sentence below it, so it is decorative. */}
-          <div className="hero-chapter shell" aria-hidden="true">
-            <p>Java and<br />Spring Boot.</p>
-            <p>React and<br />Next.js.</p>
-          </div>
-          <div className="hero-bottom shell">
-            <p>Java and Spring Boot. React and Next.js.<br />Web and desktop projects, with source code.</p>
-            <div className="hero-actions">
-              <a className="button button-light" href="#work">Explore my work <ArrowDown size={18} aria-hidden="true" /></a>
-              {assistantEnabled && <AskTheoButton />}
+        <section className="intro section" aria-labelledby="hero-title">
+          <div className="shell intro-content">
+            <p className="eyebrow">{profile.location}</p>
+            <h1 id="hero-title">Theodore Nelson</h1>
+            <p className="intro-role">Junior Software Developer</p>
+            <p className="intro-copy">
+              I improve enterprise CRM screens at Pinnacle ICT. I built TradeFlow SA, a quotation
+              and invoicing app, and locally tested voice-to-quote using self-hosted speech recognition.
+            </p>
+            <div className="intro-actions">
+              <a className="button button-light" href={links.cvDownload} download>Download Full-Stack CV <Download size={17} aria-hidden="true" /></a>
+              <a className="button intro-secondary" href={projectEngineeringPaths.tradeflow}>TradeFlow case study <ArrowUpRight size={17} aria-hidden="true" /></a>
             </div>
-            <span className="scroll-cue" aria-hidden="true">Scroll</span>
+            <a className="text-link" href={links.backendDownload} download>Java / Backend CV <Download size={16} aria-hidden="true" /></a>
           </div>
         </section>
-        </div>
 
         <section className="manifesto shell section" aria-label="Introduction">
           <p className="eyebrow">My background</p>
@@ -162,8 +160,6 @@ export default function Portfolio() {
             <div className="cv-options"><a className="text-link" href={links.cvDownload} download>Full-Stack CV <Download size={16} /></a><a className="text-link" href={links.backendDownload} download>Java / Backend CV <Download size={16} /></a></div>
           </div>
         </section>
-
-        {assistantEnabled && <div className="shell"><AskTheoPrompts /></div>}
 
         <section className="work-section shell section" id="work">
           <div className="section-heading" data-reveal>
@@ -190,6 +186,15 @@ export default function Portfolio() {
             ))}
           </div>
         </section>
+
+        <details className="shell churchflow-demo">
+          <summary className="text-link">See how ChurchFlow saves a member <Plus size={18} aria-hidden="true" /></summary>
+          <div className="hero-sequence">
+        <section className="hero" aria-label="ChurchFlow request animation">
+          <RequestScene />
+        </section>
+        </div>
+        </details>
 
         <section className="experience-section" id="experience">
           <div className="shell section experience-layout">
@@ -353,6 +358,12 @@ export default function Portfolio() {
               </div>
             </div>
           </div>
+          {assistantEnabled && (
+            <div className="shell contact-assistant">
+              <AskTheoButton />
+              <AskTheoPrompts />
+            </div>
+          )}
         </section>
       </main>
       <footer className="shell">

@@ -53,7 +53,7 @@ export default function PortfolioMotion() {
     // Switch the header surface as the opening scrolls out of view.
     useEffect(() => {
         const header = document.querySelector<HTMLElement>(".topbar");
-        const opening = document.querySelector(".hero-sequence");
+        const opening = document.querySelector(".intro");
         if (!header || !opening) return;
         const surface = new IntersectionObserver(([entry]) => {
             header.dataset.surface = entry.isIntersecting ? "scene" : "solid";

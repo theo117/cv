@@ -782,3 +782,25 @@ button:is(:hover, :focus-visible) > .lucide-bot-message-square { transform: rota
   .project-viewer-content .project { display: grid; grid-template-columns: 1fr; gap: 28px; }
 }
 @media print { .project-viewer { display: none; } }
+
+.intro {
+  padding-block: clamp(112px, 16vw, 185px) clamp(48px, 9vw, 104px);
+  background: radial-gradient(ellipse at 85% 0%, #29424d, transparent 63%), #151f29;
+  color: #fff;
+}
+.intro-content { display: grid; justify-items: start; gap: 16px; }
+.intro .eyebrow { color: #abe0ce; }
+.intro h1 { font-size: clamp(38px, 9vw, 104px); line-height: .99; letter-spacing: -.065em; }
+.intro-role { font-size: clamp(19px, 3vw, 31px); font-weight: 600; }
+.intro-copy { max-width: 55ch; color: #e0e9ec; line-height: 1.65; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.intro .intro-secondary { border: 1px solid #c9dedb; color: #fff; }
+.intro .text-link { color: #abe0ce; }
+.churchflow-demo { margin-block: 0 clamp(36px, 6vw, 90px); }
+.churchflow-demo summary { cursor: pointer; min-height: 44px; }
+.churchflow-demo .hero-sequence { margin-top: 16px; }
+.contact-assistant { margin-top: 28px; }
+@media (max-width: 480px) {
+  .intro-actions { display: grid; width: 100%; }
+  .intro-actions .button { justify-content: space-between; width: 100%; }
+}

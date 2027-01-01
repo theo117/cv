@@ -179,8 +179,8 @@
       ],
       "bullets": [
         "Built a React/Next.js app for customers, quotations and invoices, with input checks and PDF exports.",
-        "Limited PostgreSQL queries to the signed-in user's own business. Prices come from the database, related records save together in a transaction, and idempotency keys stop duplicates.",
-        "Kept document history with snapshots, used Drizzle migrations, wrote Vitest tests and set up Docker deployment for Linux with Caddy and GitHub Actions."
+        "Integrated self-hosted Whisper and FastAPI to turn speech into editable quote items checked against the service catalogue. Built a mobile PWA layout. Tested both locally.",
+        "Used business-scoped queries, transactional writes and document snapshots. Deployed the web app on a Docker and Caddy VPS."
       ],
       "video": "/videos/tradeflow-sa-demo-15s.mp4",
       "image": "/images/posters/tradeflow-800.webp",
@@ -255,7 +255,7 @@
       "video": "/videos/JavaPOS-15-second-demo.mp4",
       "image": "/images/posters/img3-800.webp",
       "href": "https://github.com/theo117/POS-App-v1",
-      "installerHref": "https://github.com/theo117/POS-App-v1/releases/download/pos-app-v1/JavaPOS-1.0.0.msi"
+      "installerHref": "https://github.com/theo117/POS-App-v1/releases/tag/pos-app-v1"
     },
     {
       "id": "clinical",
@@ -342,7 +342,7 @@
           "Ran sales, refunds and stock updates in transactions, with BigDecimal calculations and parameterised SQL. Set up Ant builds and separate Windows MSI packaging."
         ],
         "tradeflow": [
-          "Built a Next.js app for quotations and invoices that checks sign-in and limits PostgreSQL queries to each business. Prices come from the database, related records save in one transaction, idempotency keys stop duplicates and snapshots keep document history. Set up Docker and Caddy deployment for Linux and wrote Vitest tests."
+          "Built business-scoped quotation and invoicing workflows with transactional writes and idempotency. Added an authenticated Next.js route to a private FastAPI and Whisper service. Benchmarked synthetic clips on a VPS at 4.10 s median transcription and 756 MiB peak container memory."
         ],
         "clinical": [
           "Built a Next.js prototype with user sign-in that turns synthetic consultation notes into structured JSON for human review. It checks for common personal identifiers first, then uses OpenAI, Ollama if configured, or built-in rules as a fallback, with input validation and request timeouts. It is not medically validated."
