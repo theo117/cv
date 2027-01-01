@@ -153,10 +153,10 @@
       "number": "01",
       "name": "TradeFlow SA",
       "label": "Service business management",
-      "summary": "Built a web application for South African service businesses to manage customers, services, quotations and invoices.",
+      "summary": "Built a web application for South African service businesses to manage customers, services, quotations and invoices. I also developed and locally tested voice-to-quote and mobile PWA features.",
       "problem": "Keep customer details, prices, quotations and invoices together for each business.",
       "impact": "Next.js Server Actions check who is signed in, validate input and limit PostgreSQL queries to that user's business. Transactions save related quote and invoice records together, using prices from the database. Submission keys prevent duplicate records when the same request is retried (idempotency). Document snapshots preserve earlier details, and documents can be exported as PDFs.",
-      "lesson": "Deployment files use Docker, SSH and Caddy for a Linux VPS. Vitest tests check financial calculations and quote and invoice processes. The web app uses Next.js server code; a separate Spring Boot/JPA API handles authentication and customers. PayFast, WhatsApp and email integrations need provider configuration.",
+      "lesson": "The voice feature runs Whisper small.en behind a private FastAPI service and an authenticated Next.js endpoint. It turns dictation into an editable quote draft and checks spoken prices against the business’s service catalogue. In a VPS benchmark with synthetic audio, median transcription took 4.10 seconds and the container peaked at 756 MiB of memory. The mobile PWA adds a compact dashboard, bottom navigation and a home-screen install option on supported browsers. The voice and PWA features were tested locally.",
       "stack": [
         "Next.js",
         "React",
