@@ -3,7 +3,7 @@
   "repository": "TradeFlow_SA",
   "title": "TradeFlow SA",
   "identity": "Full-stack application engineering",
-  "engineeringSummary": "Business-scoped queries, transactional documents and durable submission receipts connect the interface to PostgreSQL.",
+  "engineeringSummary": "Business-scoped queries, transactional documents and durable submission receipts connect the interface to PostgreSQL. A locally tested voice workflow turns speech into editable quote items.",
   "inspectedCommit": "d2f8bb029d058194bdb681ebaf9d7bd29744a1b9",
   "inspectedAt": "2026-12-05",
   "verificationStatus": "source-reviewed",
@@ -111,6 +111,31 @@
     {
       "id": "components/quotes/quote-builder-form.tsx",
       "path": "components/quotes/quote-builder-form.tsx"
+    },
+    {
+      "id": "components/quotes/voice-recorder.tsx",
+      "path": "components/quotes/voice-recorder.tsx",
+      "revision": "f3d13e3d6fa764293cee16a034c52aa807607b14"
+    },
+    {
+      "id": "app/api/voice/transcribe/route.ts",
+      "path": "app/api/voice/transcribe/route.ts",
+      "revision": "f3d13e3d6fa764293cee16a034c52aa807607b14"
+    },
+    {
+      "id": "services/voice/app.py",
+      "path": "services/voice/app.py",
+      "revision": "f3d13e3d6fa764293cee16a034c52aa807607b14"
+    },
+    {
+      "id": "compose.voice.yml",
+      "path": "compose.voice.yml",
+      "revision": "f3d13e3d6fa764293cee16a034c52aa807607b14"
+    },
+    {
+      "id": "services/voice/test_voice.py",
+      "path": "services/voice/test_voice.py",
+      "revision": "f3d13e3d6fa764293cee16a034c52aa807607b14"
     }
   ],
   "architecture": [
@@ -459,6 +484,34 @@
         "lib/auth.ts"
       ],
       "status": "verified-implementation"
+    },
+    {
+      "title": "Dictate a quote on the development branch",
+      "steps": [
+        {
+          "title": "Select a customer and record",
+          "text": "The quote builder captures PCM audio and lets the user edit the transcript."
+        },
+        {
+          "title": "Transcribe through an authenticated route",
+          "text": "The Next.js endpoint checks business access and forwards the recording to a loopback FastAPI service running Whisper small.en with INT8 on CPU."
+        },
+        {
+          "title": "Check the catalogue",
+          "text": "The Python parser proposes structured items. The recorder requires a unique saved service, matching unit price and valid quantity before offering to replace the current items."
+        },
+        {
+          "title": "Confirm and save",
+          "text": "The user confirms the replacement and saves through the existing quote form."
+        }
+      ],
+      "sources": [
+        "components/quotes/voice-recorder.tsx",
+        "app/api/voice/transcribe/route.ts",
+        "services/voice/app.py",
+        "compose.voice.yml"
+      ],
+      "status": "verified-implementation"
     }
   ],
   "codeExamples": [
@@ -672,6 +725,14 @@
         "lib/create-submission.ts"
       ],
       "status": "verified-implementation"
+    },
+    {
+      "title": "Voice parser tests",
+      "text": "The Python tests simulate model output and check PCM handling, ambiguous quantities and a multi-item total of R1,450.",
+      "status": "verified-implementation",
+      "sources": [
+        "services/voice/test_voice.py"
+      ]
     }
   ],
   "security": [
@@ -763,6 +824,14 @@
         "lib/observability.ts"
       ],
       "status": "proposed-improvement"
+    },
+    {
+      "title": "Validate the mobile PWA on Android",
+      "text": "The mobile dashboard and quote layout were tested locally. Verify home-screen installation and recording on an Android device before release.",
+      "status": "proposed-improvement",
+      "sources": [
+        "components/quotes/voice-recorder.tsx"
+      ]
     }
   ],
   "status": "verified-implementation",
@@ -792,6 +861,11 @@
     "app/api/quotes/[id]/pdf/route.ts",
     "app/api/payfast/checkout/route.ts",
     "app/api/payfast/notify/route.ts",
-    "components/quotes/quote-builder-form.tsx"
+    "components/quotes/quote-builder-form.tsx",
+    "components/quotes/voice-recorder.tsx",
+    "app/api/voice/transcribe/route.ts",
+    "services/voice/app.py",
+    "compose.voice.yml",
+    "services/voice/test_voice.py"
   ]
 }
