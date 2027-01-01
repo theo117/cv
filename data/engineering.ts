@@ -15,7 +15,7 @@ export type EngineeringChallenge = Evidence & { title: string; problem: string; 
 export type CaseStudy = Evidence & {
   projectId: string; repository: string; title: string; identity: string; engineeringSummary: string;
   inspectedCommit: string; inspectedAt: string; verificationStatus: "source-reviewed"; notice?: string;
-  sourceReferences: { id: string; path: string }[]; architecture: Architecture[]; workflows: Workflow[];
+  sourceReferences: { id: string; path: string; revision?: string }[]; architecture: Architecture[]; workflows: Workflow[];
   codeExamples: CodeExample[]; technicalDecisions: TechnicalDecision[]; engineeringChallenges: EngineeringChallenge[];
   testing: Claim[]; security: Claim[]; developmentHistory: (Evidence & { date: string; commit: string; title: string })[];
   lessonsLearned: Claim[]; futureImprovements: Claim[];
@@ -52,5 +52,6 @@ export const caseStudies = studies.map(validateEvidence);
 export function getCaseStudy(projectId: string) { return caseStudies.find(study => study.projectId === projectId); }
 export function sourceUrl(study: CaseStudy, path: string, start?: number, end?: number) {
   const file = path.split("/").map(encodeURIComponent).join("/");
-  return `https://github.com/theo117/${study.repository}/blob/${study.inspectedCommit}/${file}${start ? `#L${start}${end ? `-L${end}` : ""}` : ""}`;
+  const revision = study.sourceReferences.find(source => source.path === path)?.revision ?? study.inspectedCommit;
+  return `https://github.com/theo117/${study.repository}/blob/${revision}/${file}${start ? `#L${start}${end ? `-L${end}` : ""}` : ""}`;
 }
